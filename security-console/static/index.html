@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>음성보안 통합 관제</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<section id="login" class="login hidden">
+  <form id="loginForm" class="card">
+    <h1>음성보안 통합 관제</h1>
+    <p class="muted">회의실 도청탐지 · 녹음방지 장비 관리</p>
+    <label>아이디<input name="username" autocomplete="username" required></label>
+    <label>비밀번호<input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="primary" type="submit">로그인</button>
+    <p id="loginErr" class="err"></p>
+  </form>
+</section>
+
+<main id="app" class="hidden">
+  <header class="top">
+    <h1>음성보안 통합 관제</h1>
+    <span id="conn" class="pill">연결 중</span>
+    <span class="spacer"></span>
+    <span id="who" class="muted"></span>
+    <button id="logout">로그아웃</button>
+  </header>
+
+  <section class="kpis" id="kpis"></section>
+
+  <div class="grid">
+    <section class="panel">
+      <div class="panel-head"><h2>회의실</h2>
+        <button id="addRoom" class="admin-only">+ 회의실</button>
+        <button id="addDevice" class="admin-only">+ 장비</button>
+      </div>
+      <div id="rooms" class="rooms"></div>
+      <h3 class="sub">미배정 장비</h3>
+      <div id="unassigned"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>이벤트</h2>
+        <label class="inline"><input type="checkbox" id="onlyOpen"> 미확인 경보만</label>
+      </div>
+      <ul id="events" class="events"></ul>
+    </section>
+  </div>
+</main>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+<div id="toast" class="toast"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
