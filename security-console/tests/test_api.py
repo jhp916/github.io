@@ -149,3 +149,41 @@ def test_websocket_receives_events(ctx):
                 assert m["data"]["type"] == "tamper"
                 break
         assert "event" in kinds
+
+
+def test_oem_model_catalog_limits_commands_and_levels(ctx):
+    c, svc = ctx
+    m = svc.create_model("OEM-A", "UJ-300", "jammer", brand_name="MES-JAM24",
+                         commands=["jammer_on", "jammer_off"], level_max=3, status="evaluating")
+    with pytest.raises(ValueError):
+        svc.create_model("OEM-A", "RF-1", "rf_detector", commands=["jammer_on"])
+    dev, key = svc.register_device("JM-777", "jammer", model_id=m["id"])
+    assert dev["model"] == "MES-JAM24" and dev["model_id"] == m["id"]
+    with pytest.raises(ValueError):          # 모델이 지원하지 않는 명령
+        svc.issue_command(dev["id"], "set_level", {"level": 2})
+    with pytest.raises(ValueError):          # 모델 최대 단계 초과
+        svc.issue_command(dev["id"], "jammer_on", {"level": 4})
+    svc.issue_command(dev["id"], "jammer_on", {"level": 3})
+    with pytest.raises(ValueError):          # OTA 명령은 운영자가 직접 보낼 수 없음
+        svc.issue_command(dev["id"], "ota_update", {})
+    with pytest.raises(ValueError):          # 종류가 다른 모델로는 등록 불가
+        svc.register_device("RF-777", "rf_detector", model_id=m["id"])
+    svc.update_model(m["id"], status="rejected")
+    with pytest.raises(ValueError):          # 부적합 판정 모델로 신규 등록 불가
+        svc.register_device("JM-778", "jammer", model_id=m["id"])
+    with pytest.raises(ValueError):          # 장비가 연결된 모델은 삭제 불가
+        svc.delete_model(m["id"])
+    assert svc.list_models()[0]["device_count"] == 1
+
+
+def test_scheduler_clamps_level_to_model_max(ctx):
+    c, svc = ctx
+    room = svc.create_room("소회의실")
+    m = svc.create_model("OEM-B", "UJ-100", "jammer", level_max=2)
+    dev, key = svc.register_device("JM-900", "jammer", room_id=room["id"], model_id=m["id"])
+    svc.create_schedule(room["id"], [0], "10:00", "11:00", level=5)
+    h = {"X-Device-Serial": "JM-900", "X-Device-Key": key}
+    c.post("/api/agent/heartbeat", json={"state": {"jamming": False}}, headers=h)
+    svc.tick(now_ts=datetime(2026, 11, 23, 10, 15, tzinfo=KST).timestamp())
+    cmds = c.post("/api/agent/heartbeat", json={"state": {"jamming": False}}, headers=h).json()["commands"]
+    assert cmds[0]["name"] == "jammer_on" and cmds[0]["args"]["level"] == 2
