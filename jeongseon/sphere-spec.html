@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[대외비] 스피어 외장 LED 기술 스펙 — 겸재 정선 프로젝트</title>
+<style>
+@page{size:A4 landscape;margin:0}
+:root{--ink:#1d1b18;--mute:#6b665d;--line:#d9d3c7;--acc:#9a6b1f;--red:#b8322a;--bg:#faf7f0}
+*{box-sizing:border-box}
+html,body{margin:0;background:#e9e5dc}
+body{font:10.6px/1.45 "Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink)}
+.sheet{width:297mm;height:210mm;margin:16px auto;background:var(--bg);padding:9mm 11mm 8mm;display:flex;flex-direction:column;box-shadow:0 2px 14px #0002;position:relative;overflow:hidden}
+@media print{html,body{background:none}.sheet{margin:0;box-shadow:none}}
+header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--ink);padding-bottom:5px;margin-bottom:7px}
+h1{font-size:19px;margin:0;letter-spacing:-.01em}
+h1 small{font-size:11px;color:var(--mute);font-weight:500;margin-left:8px}
+.conf{border:1.6px solid var(--red);color:var(--red);font-weight:800;letter-spacing:.14em;font-size:10.5px;padding:2px 8px;border-radius:3px}
+.meta{color:var(--mute);font-size:9.5px;text-align:right;margin-top:3px}
+.cols{display:grid;grid-template-columns:1.05fr 1.15fr 1fr;gap:9px;flex:1;min-height:0}
+section{border:1px solid var(--line);border-radius:5px;background:#fff;padding:6px 8px 5px;margin-bottom:7px}
+.col>section:last-child{margin-bottom:0}
+h2{font-size:11px;margin:0 0 4px;color:var(--acc);letter-spacing:.02em;display:flex;align-items:center;gap:5px}
+h2 i{font-style:normal;background:var(--acc);color:#fff;border-radius:3px;font-size:9px;padding:0 4px}
+table{border-collapse:collapse;width:100%}
+td,th{padding:2.2px 3px;border-bottom:1px solid #eee8dc;vertical-align:top;text-align:left}
+tr:last-child td{border-bottom:0}
+td:first-child{color:var(--mute);white-space:nowrap;width:30%}
+th{font-weight:600;color:var(--mute);font-size:9.5px}
+b{font-weight:700}
+.tag{display:inline-block;font-size:8.5px;border-radius:3px;padding:0 4px;margin-left:3px;vertical-align:1px}
+.t1{background:#f3e3c4;color:#7a5414}.t2{background:#e3ecf5;color:#28507a}.t3{background:#f6dcd8;color:#8e2a22}
+ul{margin:0;padding-left:14px}li{margin:1px 0}
+.dia{display:flex;gap:8px;align-items:center}
+.dia svg{flex:none}
+.legend{font-size:9px;color:var(--mute)}
+footer{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:4px;margin-top:6px;color:var(--mute);font-size:9px}
+.wm{position:absolute;right:-30mm;top:62mm;transform:rotate(-24deg);font-size:64px;font-weight:900;color:#b8322a0d;letter-spacing:.2em;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="sheet">
+<div class="wm">CONFIDENTIAL</div>
+<header>
+  <div><h1>스피어 외장 LED 기술 스펙 <small>겸재 정선 4작품 · 제작·송출 기준 1장 요약</small></h1></div>
+  <div style="text-align:right"><span class="conf">대외비 · CONFIDENTIAL</span><div class="meta">v1.0 · 2026-12-06 · 내부 검토용</div></div>
+</header>
+
+<div class="cols">
+<div class="col">
+  <section>
+    <h2><i>A</i>디스플레이 (Sphere 외장)</h2>
+    <table>
+      <tr><td>구조</td><td>지면에 묻힌 구형, 외피 전체가 LED</td></tr>
+      <tr><td>크기</td><td>높이 약 112m · 지름 약 157m <span class="tag t1">공개 자료</span></td></tr>
+      <tr><td>LED 면적</td><td>약 54,000㎡ (약 58만 sq ft) <span class="tag t1">공개 자료</span></td></tr>
+      <tr><td>픽셀 단위</td><td>LED 퍽 약 120만 개, 간격 약 20cm(8in) <span class="tag t1">공개 자료</span></td></tr>
+      <tr><td>송출 해상도</td><td>Sphere 제공 템플릿 기준 <span class="tag t3">확인 필요</span></td></tr>
+      <tr><td>프레임레이트</td><td>30fps 가정 <span class="tag t3">확인 필요</span></td></tr>
+      <tr><td>색·밝기</td><td>야간 기준 톤 설계, 최대 밝기·감마는 운영사 기준 <span class="tag t3">확인 필요</span></td></tr>
+      <tr><td>사운드</td><td>외장 송출은 무음 기준 · 사운드는 기록·SNS 영상용</td></tr>
+    </table>
+  </section>
+  <section>
+    <h2><i>B</i>구면 좌표·안전 영역</h2>
+    <div class="dia">
+      <svg width="118" height="96" viewBox="0 0 118 96" aria-label="구면 안전 영역 단면">
+        <defs><clipPath id="c"><rect x="0" y="0" width="118" height="80"/></clipPath></defs>
+        <g clip-path="url(#c)">
+          <circle cx="59" cy="58" r="44" fill="#f1ead9" stroke="#8d846f"/>
+          <path d="M15.4 51.9 A44 44 0 0 1 102.6 51.9 L102.6 51.9 L15.4 51.9Z" fill="none"/>
+          <path d="M18.1 70 L99.9 70" stroke="#b8322a" stroke-dasharray="3 2"/>
+          <path d="M33 22 A44 44 0 0 1 85 22" fill="none" stroke="#9a6b1f" stroke-width="5" opacity=".35"/>
+          <rect x="20" y="22" width="78" height="47" fill="#9a6b1f" opacity=".16"/>
+        </g>
+        <line x1="0" y1="80" x2="118" y2="80" stroke="#1d1b18" stroke-width="1.4"/>
+        <text x="2" y="92" font-size="8" fill="#6b665d">지면</text>
+        <text x="62" y="77" font-size="7.5" fill="#b8322a">LED 하단 −21°</text>
+        <text x="40" y="47" font-size="7.5" fill="#7a5414">핵심 영역</text>
+        <text x="44" y="17" font-size="7.5" fill="#6b665d">극지 최소화</text>
+      </svg>
+      <table>
+        <tr><td>마스터</td><td>등장방형 2:1 (경도 360°×위도 180°)</td></tr>
+        <tr><td>LED 범위</td><td>위도 약 −21° ~ +90°</td></tr>
+        <tr><td>핵심 영역</td><td>위도 −19° ~ +53°</td></tr>
+        <tr><td>정면</td><td>3곳, 120° 간격 반복</td></tr>
+      </table>
+    </div>
+  </section>
+  <section>
+    <h2><i>C</i>가독성 기준</h2>
+    <table>
+      <tr><td>판정 기준</td><td>시력 1분각(1′)</td></tr>
+      <tr><td>퍽 격자</td><td>1′ 미만이면 매끈한 화면 — 약 800m 대로 ≈ 1′ · 약 115m 광장 ≈ 15′(점으로 보임)</td></tr>
+      <tr><td>글자</td><td>1자 높이 ≥ 구 높이 약 6~8% (약 7~9m)</td></tr>
+      <tr><td>선 굵기</td><td>최소 퍽 3~4개 폭 — 가는 필선은 굵게 재해석</td></tr>
+    </table>
+  </section>
+</div>
+
+<div class="col">
+  <section>
+    <h2><i>D</i>콘텐츠 제작 사양</h2>
+    <table>
+      <tr><th>항목</th><th>제작 기준</th></tr>
+      <tr><td>작업 해상도</td><td>등장방형 16384×8192 (작업용) → 송출 템플릿으로 변환 <span class="tag t2">제안</span></td></tr>
+      <tr><td>중간 렌더</td><td>16-bit EXR 시퀀스 (레이어별 패스 분리)</td></tr>
+      <tr><td>길이</td><td>60초 송출 마스터 1편 · 15초 컷다운 3편 · 프리비즈 30초×4작품</td></tr>
+      <tr><td>원작 소스</td><td>소장처 고해상도 촬영본(TIFF, 장변 8,000px 이상 권장)</td></tr>
+      <tr><td>레이어 분리</td><td>작품당 20~40개 (산·바위·나무·물·운무·화제·낙관)</td></tr>
+      <tr><td>배치 방식</td><td>정면 방향 평행 투영 — 원거리에서 원작 비율 유지</td></tr>
+      <tr><td>톤</td><td>한지 = 켜진 빛, 먹 = 꺼진 빛 · 원작 먹색 보정</td></tr>
+      <tr><td>안전 규칙</td><td>빠른 점멸·급격한 밝기 변화 금지(인근 도로 운전자 안전)</td></tr>
+    </table>
+  </section>
+  <section>
+    <h2><i>E</i>작품별 움직임 사양</h2>
+    <table>
+      <tr><th>작품</th><th>그림 속 움직임</th><th>구 위 객체</th></tr>
+      <tr><td>인왕제색도</td><td>빗줄기 → 안개 걷힘, 소나무 흔들림, 운무대 흐름</td><td>새 떼 12마리×3</td></tr>
+      <tr><td>금강전도</td><td>먹 한 방울 번짐, 봉우리 사이 구름 상승, 빛 훑기</td><td>학 5마리×3 (날개폭 약 36m)</td></tr>
+      <tr><td>박연폭포</td><td>폭포 물줄기 흐름, 소(沼) 물결, 물보라, 절벽 나무</td><td>새 떼</td></tr>
+      <tr><td>통천문암도</td><td>파도 일렁임, 흰 물마루, 바위 사이 해무</td><td>돛단배 2척·갈매기 7마리×3</td></tr>
+      <tr><td>공통</td><td colspan="2">그림이 점점 커지며 살아남(8–26s) · 먼 산 능선 · 구름이 구를 휘감음 · 빛 쓸기 · 끝에 제목·의미(한자·한글·영문)와 낙관</td></tr>
+    </table>
+  </section>
+  <section>
+    <h2><i>F</i>30초 시퀀스 구조 (작품 공통)</h2>
+    <svg width="100%" height="40" viewBox="0 0 300 40" preserveAspectRatio="none" aria-label="30초 타임라인">
+      <g font-size="6.6" fill="#1d1b18">
+        <rect x="0" y="6" width="30" height="14" fill="#2a2622"/><text x="3" y="30">암전 0–3</text>
+        <rect x="30" y="6" width="30" height="14" fill="#e8dcc0"/><text x="31" y="38">점등 3–6</text>
+        <rect x="60" y="6" width="150" height="14" fill="#c9b48a"/><text x="100" y="30">드러남·움직임 6–21</text>
+        <rect x="210" y="6" width="50" height="14" fill="#e8c98a"/><text x="214" y="30">빛 쓸기 21–26</text>
+        <rect x="260" y="6" width="30" height="14" fill="#b8322a"/><text x="240" y="38">제목·의미 26–29</text>
+        <rect x="290" y="6" width="10" height="14" fill="#2a2622"/>
+      </g>
+    </svg>
+  </section>
+</div>
+
+<div class="col">
+  <section>
+    <h2><i>G</i>프리비즈</h2>
+    <table>
+      <tr><td>형태</td><td>브라우저 실시간 3D (WebGL2) · 4작품 2분 프로그램</td></tr>
+      <tr><td>관람 지점</td><td>대로 800m · 육교 200m · 호텔 객실 500m/80m · 광장 115m · 항공</td></tr>
+      <tr><td>검토 기능</td><td>퍽 격자 보기, 망원, 전개도, 가독성 자동 계산, 자동 투어</td></tr>
+      <tr><td>영상 출력</td><td>MP4 1920×1080 · 30fps · 약 2분 9초 · 스테레오 사운드</td></tr>
+      <tr><td>한계</td><td>건물·도로·현장 안개는 가상 연출, 구 크기·퍽 간격은 근사치</td></tr>
+    </table>
+  </section>
+  <section>
+    <h2><i>H</i>납품물</h2>
+    <ul>
+      <li>송출 마스터 (Sphere 사양 코덱·해상도) + 15초 컷다운 3편</li>
+      <li>관람 지점별 프리비즈 영상</li>
+      <li>레이어 분리 소스·프로젝트 파일 보관본</li>
+      <li>소장처 이용 허락서 · 고증 검수 기록</li>
+      <li>현장 테스트 리포트 · 기록 영상(SNS용, 사운드 포함)</li>
+    </ul>
+  </section>
+  <section>
+    <h2><i>I</i>확인 필요 항목 (Sphere 기술팀·소장처)</h2>
+    <ul>
+      <li><b>송출 템플릿</b> 해상도·픽셀 매핑·좌표 원점(경도 0° 방향)</li>
+      <li><b>코덱·비트레이트·프레임레이트</b>, 루프 규칙, 색공간·감마</li>
+      <li><b>밝기·점멸 심의 기준</b>, 콘텐츠 심의 일정</li>
+      <li><b>현장 테스트 슬롯</b> (최소 1회 + 수정 후 1회)</li>
+      <li><b>원작 촬영본</b> 해상도·해외 상업 송출 이용 범위</li>
+    </ul>
+  </section>
+  <section>
+    <h2><i>J</i>일정 요약 (14주)</h2>
+    <table>
+      <tr><td>W1–2</td><td>기획·사양 확정·권리 협의</td></tr>
+      <tr><td>W3–7</td><td>소스 복원·레이어·입체화·프리비즈</td></tr>
+      <tr><td>W6–11</td><td>애니메이션·FX·룩·합성</td></tr>
+      <tr><td>W11</td><td><b>1차 현장 테스트</b></td></tr>
+      <tr><td>W14</td><td><b>최종 납품·송출</b></td></tr>
+    </table>
+  </section>
+</div>
+</div>
+
+<footer>
+  <span><span class="tag t1">공개 자료</span> 공개 보도·자료 기준 근사치 · <span class="tag t2">제안</span> 제작사 제안값 · <span class="tag t3">확인 필요</span> Sphere 기술팀 확인 전</span>
+  <span>대외비 — 사전 승인 없이 외부 공유·배포 금지</span>
+</footer>
+</div>
+</body>
+</html>
