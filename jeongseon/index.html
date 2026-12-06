@@ -75,6 +75,7 @@ ol.steps p{margin:2px 0 0;color:var(--mute);font-size:15px}
    <button id="mFrame" aria-pressed="true">디지털 액자</button>
    <button id="mAna" aria-pressed="false">LED 3D 아나몰픽</button>
    <button id="mCorner" aria-pressed="false">현장 코너 뷰</button>
+   <button id="mProj" aria-pressed="false">프로젝션 맵핑</button>
    <label class="up" title="원본 이미지 위에 효과를 얹어 미리보기">원본 이미지 적용<input type="file" id="file" accept="image/*"></label>
    <button id="fs">전체화면</button>
   </div>
@@ -110,6 +111,27 @@ ol.steps p{margin:2px 0 0;color:var(--mute);font-size:15px}
  </div>
  <div class="scroll" style="margin-top:18px"><table><thead><tr><th>작품</th><th class="num">원작 규격(세로×가로 cm)</th><th class="num">가로/세로 비</th><th class="num">4K 패널 안 사용 영역(px)</th></tr></thead><tbody id="ratioT"></tbody></table></div>
  <p class="lead" style="font-size:13px">규격·소장처는 공개 자료 기준이며, 촬영·이미지 이용 협의 전에 각 소장처에 최종 확인이 필요합니다.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+ <h2>프로젝션 맵핑 버전 — 실내 몰입형 전시</h2>
+ <p class="lead" style="margin:0 0 18px">LED 아나몰픽과 원리는 같습니다. 정해진 관람 지점(스윗스팟)에서 입체로 보이도록 영상을 비틀어 만든 뒤, LED 대신 프로젝터로 전시실 <strong>코너의 두 벽과 바닥</strong>에 투사합니다. 바닥까지 화면이 되므로 폭포수·파도·안개가 관객 발밑까지 흘러옵니다. 무대의 「프로젝션 맵핑」에서 미리 볼 수 있습니다.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>작품</th><th>벽(코너) 연출</th><th>바닥 연출</th><th>관객 인터랙션</th></tr></thead><tbody>
+  <tr><td><b>인왕제색도</b></td><td>코너에 인왕산 큐브, 소나기 → 갬</td><td>바닥에 빗물이 고였다 마르고, 안개가 낮게 깔려 흐름</td><td>밟는 곳마다 물웅덩이 파문</td></tr>
+  <tr><td><b>금강전도</b></td><td>봉우리가 벽 위로 솟고 구름띠가 회전</td><td>바닥 전체가 구름바다 — 관객이 산 위에 선 시점</td><td>걸으면 발 주변 구름이 갈라짐</td></tr>
+  <tr><td><b>박연폭포</b></td><td>코너 모서리를 타고 폭포수가 낙하</td><td>물이 바닥으로 쏟아져 관객 쪽으로 번져 옴</td><td>발밑에 물결과 물보라</td></tr>
+  <tr><td><b>통천문암도</b></td><td>문암 사이로 파도가 밀려옴</td><td>파도가 바닥까지 밀려와 관객 앞에서 부서짐</td><td>관객이 다가가면 파도가 물러남</td></tr>
+ </tbody></table></div>
+ <div class="grid" style="margin-top:16px">
+  <div class="card"><h3>공간과 장비 (예시)</h3><ul><li>전시실 코너: 벽 8 m × 8 m, 높이 4.5 m, 바닥 약 45 ㎡</li><li>레이저 프로젝터 5대 — 벽마다 2대 + 바닥용 천장 하향 1대 (15,000 안시루멘 이상, WUXGA~4K, 단초점 렌즈)</li><li>겹치는 구간 15~20% 엣지 블렌딩으로 이음새 제거</li><li>벽은 무광 회색 도장, 바닥은 무광 매트, 상영 중 조도 5 lux 이하</li></ul></div>
+  <div class="card"><h3>맵핑과 운영</h3><ul><li>공간 3D 스캔 → 카메라 기반 자동 정렬(캘리브레이션)</li><li>미디어 서버: Disguise · Watchout · TouchDesigner 등에서 4작품 순환 재생</li><li>천장 라이다/뎁스 카메라로 관객 위치를 읽어 바닥 인터랙션</li><li>바닥에 스윗스팟 표시. 헤드 트래킹을 쓰면 1인 관람 때 스윗스팟이 관객을 따라 이동</li></ul></div>
+ </div>
+ <div class="scroll" style="margin-top:16px"><table><thead><tr><th></th><th>LED 3D 아나몰픽</th><th>프로젝션 맵핑</th></tr></thead><tbody>
+  <tr><td>밝기·장소</td><td>매우 밝음 — 낮·옥외 가능</td><td>어두운 실내·야간</td></tr>
+  <tr><td>표면</td><td>평평한 LED 면</td><td>벽·바닥·모서리·건물 외벽 어디든</td></tr>
+  <tr><td>비용·설치</td><td>높음, 상설형</td><td>상대적으로 낮음, 순회·임시 전시에 유리</td></tr>
+  <tr><td>관객 참여</td><td>보는 경험 중심</td><td>바닥 인터랙션으로 그림 속에 들어가는 경험</td></tr>
+ </tbody></table></div>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
@@ -366,7 +388,7 @@ function auUpdate(id,an,tl,t,dt){if(!AU.on)return;const b=AU.beds,n=AU.A.current
 
 /* ---------- 무대 ---------- */
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),fig=document.getElementById('fig');
-let cur=0,ana=false,img=null,built=null,t0=performance.now()/1000;const par={x:0,y:0,tx:0,ty:0,last:-99};
+const IMGS={};let cur=0,ana=false,img=null,built=null,t0=performance.now()/1000;const par={x:0,y:0,tx:0,ty:0,last:-99};
 const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function aspect(w){return w.size[1]/w.size[0]}
 function build(W,H){const w=WORKS[cur],sc=SC[w.id],P=Math.round(Math.max(W,H)*.06),L=[];
@@ -403,7 +425,7 @@ function drawFrame(c,W,H,t,tl){const w=WORKS[cur],a=aspect(w),port=a<1;
  if(flash>.01){c.fillStyle=`rgba(225,230,255,${flash*.35})`;c.fillRect(0,0,W,H)}}
 let LED=null;function ledGrid(W,H){const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#07080a';g.fillRect(0,0,W,H);g.fillStyle='rgba(255,255,255,.025)';const s=Math.max(4,W/320);for(let x=0;x<W;x+=s)g.fillRect(x,0,1,H);for(let y=0;y<H;y+=s)g.fillRect(0,y,W,1);
  g.fillStyle='rgba(255,255,255,.03)';g.fillRect(W*.52,0,W*.48,H);g.fillStyle='rgba(255,255,255,.08)';g.fillRect(W*.52,0,1.5,H);return c}
-function drawAna(c,W,H,t,tl,L){const w=WORKS[cur],a=aspect(w),sc=SC[w.id],M=Mv();if(!LED||LED.width!==W||LED.height!==H)LED=ledGrid(W,H);c.drawImage(LED,0,0);
+function drawAna(c,W,H,t,tl,L){const w=WORKS[cur],a=aspect(w),sc=SC[w.id],M=Mv();if(!LED||LED.width!==W||LED.height!==H)LED=ledGrid(W,H);if(proj){c.fillStyle='#000';c.fillRect(0,0,W,H)}else c.drawImage(LED,0,0);
  const sz=fit(a,W*.46,H*.6),O={x:(W-sz.w)/2,y:H*.15,w:sz.w,h:sz.h},V={x:W*.5+par.x*W*.12,y:H*.42+par.y*H*.08},dep=.24;
  const box=d=>{const f=1-dep*(1-d);return{x:V.x+(O.x-V.x)*f,y:V.y+(O.y-V.y)*f,w:O.w*f,h:O.h*f}},B=box(0);
  const key=cur+'|'+Math.round(O.w)+'|'+Math.round(O.h)+'|'+(img?1:0);if(!built||built.key!==key)build(Math.round(O.w),Math.round(O.h));
@@ -427,7 +449,7 @@ function drawAna(c,W,H,t,tl,L){const w=WORKS[cur],a=aspect(w),sc=SC[w.id],M=Mv()
  if(flash>.01){c.fillStyle=`rgba(230,235,255,${flash*.55})`;c.fillRect(-W,-H,W*3,H*3)}}
 let corner=false;const SWC=document.createElement('canvas'),swx=SWC.getContext('2d');
 const sub3=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],nrm=a=>{const l=Math.hypot(...a)||1;return[a[0]/l,a[1]/l,a[2]/l]};
-function cam(C,T,F,cx,cy){const f=nrm(sub3(T,C)),r=nrm([-f[2],0,f[0]]),u=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]];return P=>{const d=sub3(P,C),z=dot3(d,f);return[cx+F*dot3(d,r)/z,cy-F*dot3(d,u)/z,z]}}
+function cam(C,T,F,cx,cy){const f=nrm(sub3(T,C)),r=nrm([-f[2],0,f[0]]),u=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]];const fn=P=>{const d=sub3(P,C),z=dot3(d,f);return[cx+F*dot3(d,r)/z,cy-F*dot3(d,u)/z,z]};Object.assign(fn,{C,f,r,u,F,cx,cy});return fn}
 function drawCorner(c,W,H,t,tl,L){if(SWC.width!==W||SWC.height!==H){SWC.width=W;SWC.height=H}
  const px=par.x,py=par.y;par.x=par.y=0;const sh=rm?0:shake;swx.setTransform(1,0,0,1,0,0);swx.fillStyle='#07080a';swx.fillRect(0,0,W,H);swx.setTransform(1,0,0,1,(rnd()-.5)*sh*W*.012,(rnd()-.5)*sh*W*.012);drawAna(swx,W,H,t,tl,L);swx.setTransform(1,0,0,1,0,0);par.x=px;par.y=py;
  const s2=Math.SQRT1_2,y0=8,y1=16,Hb=26,th=px*.95,CV=[Math.sin(th)*34,1.7,Math.cos(th)*34];
@@ -450,21 +472,55 @@ function drawCorner(c,W,H,t,tl,L){if(SWC.width!==W||SWC.height!==H){SWC.width=W;
  if(sp[2]>1){const r=H*1.05/sp[2]*2.2;c.strokeStyle='rgba(179,48,42,.9)';c.lineWidth=2;c.beginPath();c.ellipse(sp[0],sp[1],r,r*.25,0,0,7);c.stroke();c.fillStyle='#e8a59f';c.font=`600 ${Math.max(12,H*.022)}px "Noto Sans KR",sans-serif`;c.textAlign='center';c.fillText('스윗스팟',sp[0],sp[1]+r*.25+H*.035)}
  S=909;for(let i=0;i<16;i++){const q=view([(R()-.5)*26,0,4+R()*20]);if(q[2]<6)continue;const s=H*1.05*(1.5+R()*.3)/q[2];c.fillStyle='rgba(5,5,6,.9)';c.beginPath();c.arc(q[0],q[1]-s*.88,s*.09,0,7);c.fill();c.fillRect(q[0]-s*.11,q[1]-s*.78,s*.22,s*.78)}
  const deg=Math.round(th*57.3),ok=Math.abs(deg)<=6;c.textAlign='left';c.font=`700 ${Math.max(13,H*.026)}px "Noto Sans KR",sans-serif`;c.fillStyle=ok?'#f3ecdc':'#a69e8c';c.fillText(ok?`관람 위치 ${deg}° — 스윗스팟: 꺾인 두 면이 하나의 입체로 보임`:`관람 위치 ${deg>0?'+':''}${deg}° — 측면: LED 두 면이 꺾인 모서리가 드러남`,W*.03,H*.07)}
+let proj=false;const PJC=document.createElement('canvas'),pjx=PJC.getContext('2d'),RIP=[];let VCAM=null;
+// 평면 사각형(3D)을 격자로 나눠 스윗스팟 영상을 관람 시점으로 재투영
+function mapQuad(c,src,sweet,view,Q,nu,nv,W,H){const L3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t],at=(u,v)=>L3(L3(Q[0],Q[1],u),L3(Q[3],Q[2],u),v);
+ for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const p0=at(i/nu,j/nv),p1=at((i+1)/nu,j/nv),p3=at(i/nu,(j+1)/nv),p2=at((i+1)/nu,(j+1)/nv),s0=sweet(p0),s1=sweet(p1),s3=sweet(p3),s2=sweet(p2),d0=view(p0),d1=view(p1),d3=view(p3);
+  if(Math.min(s0[2],s1[2],s2[2],s3[2],d0[2],d1[2],d3[2])<.3)continue;const ux=s1[0]-s0[0],uy=s1[1]-s0[1],vx=s3[0]-s0[0],vy=s3[1]-s0[1],det=ux*vy-uy*vx;if(Math.abs(det)<1e-6)continue;
+  const i00=vy/det,i01=-vx/det,i10=-uy/det,i11=ux/det,Dx0=d1[0]-d0[0],Dx1=d3[0]-d0[0],Dy0=d1[1]-d0[1],Dy1=d3[1]-d0[1],a=Dx0*i00+Dx1*i10,cc=Dx0*i01+Dx1*i11,b=Dy0*i00+Dy1*i10,d=Dy0*i01+Dy1*i11;
+  const bx0=Math.max(0,Math.min(s0[0],s1[0],s2[0],s3[0])-1),bx1=Math.min(W,Math.max(s0[0],s1[0],s2[0],s3[0])+1),by0=Math.max(0,Math.min(s0[1],s1[1],s2[1],s3[1])-1),by1=Math.min(H,Math.max(s0[1],s1[1],s2[1],s3[1])+1);if(bx1<=bx0||by1<=by0)continue;
+  c.setTransform(a,b,cc,d,d0[0]-a*s0[0]-cc*s0[1],d0[1]-b*s0[0]-d*s0[1]);c.drawImage(src,bx0,by0,bx1-bx0,by1-by0,bx0,by0,bx1-bx0,by1-by0)}c.setTransform(1,0,0,1,0,0)}
+function drawProj(c,W,H,t,tl,L){if(SWC.width!==W||SWC.height!==H){SWC.width=W;SWC.height=H}if(PJC.width!==W||PJC.height!==H){PJC.width=W;PJC.height=H}
+ const px=par.x,py=par.y;par.x=par.y=0;const sh=rm?0:shake;swx.setTransform(1,0,0,1,(rnd()-.5)*sh*W*.012,(rnd()-.5)*sh*W*.012);drawAna(swx,W,H,t,tl,L);swx.setTransform(1,0,0,1,0,0);par.x=px;par.y=py;
+ const s2=Math.SQRT1_2,Wl=8,Hw=4.5,R0=9,th=px*.7,TG=[0,1.5,0],CV=[Math.sin(th)*R0,1.6,Math.cos(th)*R0];
+ const sweet=cam([0,1.6,R0],TG,H*.82,W*.52,H*.46),view=cam(CV,TG,H*.7,W/2,H*.5);VCAM=view;
+ const K=[0,0,0],KT=[0,Hw,0],LE=[-Wl*s2,0,Wl*s2],LT=[-Wl*s2,Hw,Wl*s2],RE=[Wl*s2,0,Wl*s2],RT=[Wl*s2,Hw,Wl*s2],FR=[0,0,2*Wl*s2];
+ const surf=[[K,LE,LT,KT],[K,RE,RT,KT],[K,LE,FR,RE]],cols=['#16161a','#121216','#0e0e10'];
+ c.setTransform(1,0,0,1,0,0);c.fillStyle='#08080a';c.fillRect(0,0,W,H);const hz=view([CV[0]-Math.sin(th)*2000,1.6,CV[2]-Math.cos(th)*2000])[1];c.fillStyle='#0d0d0f';c.fillRect(0,hz,W,H-hz);
+ const poly2=(q,col)=>{const pts=q.map(view);if(pts.some(p=>p[2]<.3))return null;poly(c,pts);c.fillStyle=col;c.fill();return pts};
+ const wp=[poly2(surf[0],cols[0]),poly2(surf[1],cols[1])];
+ pjx.setTransform(1,0,0,1,0,0);pjx.clearRect(0,0,W,H);
+ pjx.save();pjx.beginPath();pjx.rect(0,Math.min(hz,H),W,H);pjx.clip();mapQuad(pjx,SWC,sweet,view,surf[2],20,20,W,H);pjx.restore();
+ for(const k of[0,1]){if(!wp[k])continue;pjx.save();poly(pjx,wp[k]);pjx.globalCompositeOperation='destination-out';pjx.fillStyle='#000';pjx.fill();pjx.globalCompositeOperation='source-over';pjx.clip();mapQuad(pjx,SWC,sweet,view,surf[k],16,8,W,H);pjx.restore()}
+ c.save();c.globalCompositeOperation='lighter';c.drawImage(PJC,0,0);c.restore();
+ // 벽 경계선
+ c.strokeStyle='rgba(255,240,215,.12)';c.lineWidth=1.2;c.beginPath();for(const[a,b]of[[K,KT],[K,LE],[K,RE],[KT,LT],[KT,RT]]){const p=view(a),q=view(b);if(p[2]<.3||q[2]<.3)continue;c.moveTo(p[0],p[1]);c.lineTo(q[0],q[1])}c.stroke();
+ // 천장 프로젝터와 빔
+ const pjs=[[-2.2,4.3,6.4,K,LT],[2.2,4.3,6.4,K,RT],[0,4.4,7.6,FR,K]];c.save();c.globalCompositeOperation='lighter';
+ for(const[x,y,z]of pjs){const L0=view([x,y,z]);if(L0[2]<.5)continue;const tg=[x*.1,1.2,z*.25],a=view(tg),gr=c.createLinearGradient(L0[0],L0[1],a[0],a[1]);gr.addColorStop(0,'rgba(255,244,220,.045)');gr.addColorStop(1,'rgba(255,244,220,0)');c.fillStyle=gr;const sp=W*.05;c.beginPath();c.moveTo(L0[0],L0[1]);c.lineTo(a[0]-sp,a[1]);c.lineTo(a[0]+sp,a[1]);c.closePath();c.fill()}
+ c.restore();for(const[x,y,z]of pjs){const L0=view([x,y,z]);if(L0[2]<.5)continue;const s=H*.7*.45/L0[2];c.fillStyle='#2a2a2e';c.fillRect(L0[0]-s,L0[1]-s*.4,s*2,s*.8);c.fillStyle='rgba(255,246,225,.9)';c.beginPath();c.arc(L0[0],L0[1]+s*.1,s*.18,0,7);c.fill()}
+ // 바닥 인터랙션 물결 (라이다 센서 시안)
+ c.save();c.globalCompositeOperation='lighter';for(let i=RIP.length-1;i>=0;i--){const r=RIP[i],a=t-r.t0;if(a>3.2){RIP.splice(i,1);continue}for(let k=0;k<3;k++){const rad=.25+(a-k*.25)*1.1;if(rad<=0)continue;c.strokeStyle=`rgba(215,232,255,${(1-a/3.2)*.55})`;c.lineWidth=2;c.beginPath();let ok=true;for(let q=0;q<=32;q++){const an=q/32*6.283,P=view([r.x+Math.cos(an)*rad,0,r.z+Math.sin(an)*rad]);if(P[2]<.3){ok=false;break}q?c.lineTo(P[0],P[1]):c.moveTo(P[0],P[1])}if(ok)c.stroke()}}c.restore();
+ const sp=view([0,0,R0]);if(sp[2]>.5){const r=H*.7*.5/sp[2];c.strokeStyle='rgba(179,48,42,.9)';c.lineWidth=2;c.beginPath();c.ellipse(sp[0],sp[1],r,r*.22,0,0,7);c.stroke()}
+ const deg=Math.round(th*57.3),ok=Math.abs(deg)<=5;c.textAlign='left';c.font=`700 ${Math.max(13,H*.026)}px "Noto Sans KR",sans-serif`;c.fillStyle=ok?'#f3ecdc':'#a69e8c';c.fillText(ok?`관람 위치 ${deg}° — 스윗스팟: 벽·바닥이 사라지고 입체만 남음`:`관람 위치 ${deg>0?'+':''}${deg}° — 측면: 벽 모서리와 바닥 꺾임이 드러남`,W*.03,H*.07);
+ c.font=`500 ${Math.max(12,H*.02)}px "Noto Sans KR",sans-serif`;c.fillStyle='#8d8576';c.fillText('바닥을 누르면 발밑에 물결 — 라이다 센서 인터랙션 시안',W*.03,H*.07+Math.max(18,H*.035))}
+fig.addEventListener('pointerdown',e=>{if(!proj||!VCAM)return;const r=fig.getBoundingClientRect(),dpr=cv.width/r.width,x=(e.clientX-r.left)*dpr,y=(e.clientY-r.top)*dpr,v=VCAM,dx=(x-v.cx)/v.F,dy=-(y-v.cy)/v.F,dir=[v.f[0]+v.r[0]*dx+v.u[0]*dy,v.f[1]+v.r[1]*dx+v.u[1]*dy,v.f[2]+v.r[2]*dx+v.u[2]*dy];if(dir[1]>=-.01)return;const k=-v.C[1]/dir[1],X=v.C[0]+dir[0]*k,Z=v.C[2]+dir[2]*k;if(Z<Math.abs(X))return;RIP.push({x:X,z:Z,t0:performance.now()/1000});if(RIP.length>12)RIP.shift();SND.drip();setTimeout(SND.drip,90);if(AU.on)SND.splash()});
 const lab=document.getElementById('label'),cuesEl=document.getElementById('cues');let cueBars=[];
-function ui(){const w=WORKS[cur];lab.innerHTML=`<b>${w.name} ${w.han}</b>정선 · ${w.year} · ${w.own}<br>${corner?'현장 코너 뷰 — 마우스/터치를 좌우로 움직여 관람 위치 이동':ana?'LED 3D 아나몰픽 — 시점: 코너 정면 스윗스팟':'살아 있는 디지털 액자'}`;
+function ui(){const w=WORKS[cur];lab.innerHTML=`<b>${w.name} ${w.han}</b>정선 · ${w.year} · ${w.own}<br>${proj?'프로젝션 맵핑 — 전시실 코너 두 벽 + 바닥, 마우스로 관람 위치 이동':corner?'현장 코너 뷰 — 마우스/터치를 좌우로 움직여 관람 위치 이동':ana?'LED 3D 아나몰픽 — 시점: 코너 정면 스윗스팟':'살아 있는 디지털 액자'}`;
  const cs=ana?w.cuesA:w.cuesF,L=ana?w.LA:w.LF;cuesEl.innerHTML=cs.map((q,i)=>`<div class="cue"><i></i><span>${q[0]}s</span>${q[1]}</div>`).join('');cueBars=[...cuesEl.children].map((el,i)=>({el,a:cs[i][0],b:i+1<cs.length?cs[i+1][0]:L}));
- document.querySelectorAll('#tabs button').forEach((b,i)=>b.setAttribute('aria-pressed',i===cur));document.getElementById('mFrame').setAttribute('aria-pressed',!ana);document.getElementById('mAna').setAttribute('aria-pressed',ana&&!corner);document.getElementById('mCorner').setAttribute('aria-pressed',corner);
- try{localStorage.setItem('js4',JSON.stringify({cur,ana,corner}))}catch(e){}}
+ document.querySelectorAll('#tabs button').forEach((b,i)=>b.setAttribute('aria-pressed',i===cur));document.getElementById('mFrame').setAttribute('aria-pressed',!ana);document.getElementById('mAna').setAttribute('aria-pressed',ana&&!corner&&!proj);document.getElementById('mProj').setAttribute('aria-pressed',proj);document.getElementById('mCorner').setAttribute('aria-pressed',corner);
+ try{localStorage.setItem('js4',JSON.stringify({cur,ana,corner,proj}))}catch(e){}}
 document.getElementById('tabs').innerHTML=WORKS.map((w,i)=>`<button data-i="${i}">${w.name}</button>`).join('');
-document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;img=null;built=null;t0=performance.now()/1000;ui()});
-document.getElementById('mFrame').onclick=()=>{ana=false;corner=false;built=null;t0=performance.now()/1000;ui()};
-document.getElementById('mAna').onclick=()=>{ana=true;corner=false;built=null;t0=performance.now()/1000;ui()};
-document.getElementById('mCorner').onclick=()=>{ana=true;corner=true;built=null;t0=performance.now()/1000;ui()};
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;img=IMGS[cur]||null;built=null;t0=performance.now()/1000;ui()});
+document.getElementById('mFrame').onclick=()=>{ana=false;corner=false;proj=false;built=null;t0=performance.now()/1000;ui()};
+document.getElementById('mAna').onclick=()=>{ana=true;corner=false;proj=false;built=null;t0=performance.now()/1000;ui()};
+document.getElementById('mProj').onclick=()=>{ana=true;corner=false;proj=true;built=null;t0=performance.now()/1000;ui()};
+document.getElementById('mCorner').onclick=()=>{ana=true;corner=true;proj=false;built=null;t0=performance.now()/1000;ui()};
 document.getElementById('fs').onclick=()=>{try{(document.fullscreenElement?document.exitFullscreen():fig.requestFullscreen()).catch(()=>{})}catch(e){}};
-document.getElementById('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{img=im;built=null};im.src=URL.createObjectURL(f)};
+document.getElementById('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{img=IMGS[cur]=im;built=null;msg.textContent='원본 이미지 적용됨 — '+WORKS[cur].name};im.src=URL.createObjectURL(f)};
 fig.addEventListener('pointermove',e=>{const r=fig.getBoundingClientRect();par.tx=cl((e.clientX-r.left)/r.width*2-1,-1,1);par.ty=cl((e.clientY-r.top)/r.height*2-1,-1,1);par.last=performance.now()/1000});
-document.addEventListener('keydown',e=>{if(e.target.closest('input'))return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){cur=(cur+(e.key==='ArrowRight'?1:3))%4;img=null;built=null;t0=performance.now()/1000;ui()}});
-try{const s=JSON.parse(localStorage.getItem('js4')||'null');if(s){cur=s.cur|0;ana=!!s.ana;corner=!!s.corner&&ana}}catch(e){}
+document.addEventListener('keydown',e=>{if(e.target.closest('input'))return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){cur=(cur+(e.key==='ArrowRight'?1:3))%4;img=IMGS[cur]||null;built=null;t0=performance.now()/1000;ui()}});
+try{const s=JSON.parse(localStorage.getItem('js4')||'null');if(s){cur=s.cur|0;ana=!!s.ana;corner=!!s.corner&&ana;proj=!!s.proj&&ana&&!corner}}catch(e){}
 const h=location.hash.slice(1),hi=WORKS.findIndex(w=>w.id===h);if(hi>=0)cur=hi;ui();
 let lastNow=0,lastTl=-1,sk='',lastCue=-1;
 function loop(now){const t=now/1000,dpr=Math.min(2,devicePixelRatio||1),W=Math.round(cv.clientWidth*dpr),H=Math.round(cv.clientHeight*dpr);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
@@ -473,7 +529,7 @@ function loop(now){const t=now/1000,dpr=Math.min(2,devicePixelRatio||1),W=Math.r
  const w=WORKS[cur],L=ana?w.LA:w.LF,tl=(t-t0)%L,k2=cur+'|'+ana;if(k2!==sk){sk=k2;lastTl=-1;lastCue=-1;PT.length=0;flash=0;shake=0;SC.tongcheon._lp=null}
  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#07080a';ctx.fillRect(0,0,W,H);
  const sh=rm?0:shake;ctx.setTransform(1,0,0,1,(rnd()-.5)*sh*W*.012,(rnd()-.5)*sh*W*.012);
- if(W>0&&H>0){corner?drawCorner(ctx,W,H,t,tl,L):ana?drawAna(ctx,W,H,t,tl,L):drawFrame(ctx,W,H,t,tl)}
+ if(W>0&&H>0){proj?drawProj(ctx,W,H,t,tl,L):corner?drawCorner(ctx,W,H,t,tl,L):ana?drawAna(ctx,W,H,t,tl,L):drawFrame(ctx,W,H,t,tl)}
  flash*=Math.exp(-DT*(flash>.5?7:4));shake*=Math.exp(-DT*3);
  const evs=[...(ana?EV[w.id].a:EV[w.id].f),...(ana?[[.05,'reveal'],[L-3,'end']]:[])];if(tl<lastTl)lastTl=-1;for(const[x,n]of evs)if(lastTl<x&&tl>=x)fire(n);lastTl=tl;
  auUpdate(w.id,ana,tl,t,DT);
