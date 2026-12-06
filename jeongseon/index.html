@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>겸재 정선 4선 콘텐츠 맵핑</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 박물관 큐레이터의 기획서 — 조용하고 정확하게, 그림이 주인공
+   IDEA: 표구된 족자와 LED 큐브가 한 벽에 걸린 전시장 — 먹(墨) · 한지 · 인주(印朱)
+   PICTURE: 겸재 화풍을 코드로 재해석한 4점이 실제로 움직이는 무대(디지털 액자 / 3D 아나몰픽)
+   COLOUR and TYPE: 먹색 바탕, 한지색 글자, 낙관의 인주 빨강 하나 / 나눔명조 제목 + Noto Sans KR 본문
+   LAYOUT: 제목 → 전폭 무대(작품 탭·모드 전환·스토리 큐) → 맵핑 표 → 장비 사양 → 제작 파이프라인 */
+:root{color-scheme:light dark;
+ --bg:light-dark(#fbfaf7,#121110);--ink:light-dark(#1b1916,#ece5d4);--mute:light-dark(#5f5a51,#a79f8e);
+ --line:light-dark(#dcd6ca,#2e2b27);--card:light-dark(#ffffff,#1a1816);--seal:#b3302a;--stage:#0c0b0a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Nanum Myeongjo",serif;font-weight:800;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,50px)}h2{font-size:clamp(24px,3vw,34px);margin-bottom:14px}h3{font-size:19px}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.lead{max-width:68ch;color:var(--mute);margin:12px 0 0}
+.top{display:flex;gap:20px;align-items:end;justify-content:space-between;flex-wrap:wrap}
+.seal{width:54px;height:54px;background:var(--seal);color:#fbe9e2;display:grid;place-items:center;font:800 15px/1.05 "Nanum Myeongjo",serif;text-align:center;border-radius:4px;flex:none}
+.stagebox{background:var(--stage);color:#ece5d4;padding:0 0 18px}
+.bar{max-width:1240px;margin:0 auto;padding:14px max(2vw,12px);display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.tabs,.modes{display:flex;gap:6px;flex-wrap:wrap}
+button,.up{font:500 15px "Noto Sans KR",sans-serif;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid #3a3631;background:#181614;color:#ddd5c3;cursor:pointer}
+button[aria-pressed=true]{background:#ece5d4;color:#141210;border-color:#ece5d4}
+button:focus-visible,.up:focus-within{outline:2px solid var(--seal);outline-offset:2px}
+.modes button[aria-pressed=true]{background:var(--seal);border-color:var(--seal);color:#fff}
+.up{display:inline-flex;align-items:center}.up input{position:absolute;opacity:0;width:1px}
+.fig{position:relative;height:clamp(440px,68vh,760px);max-width:1600px;margin:0 auto;touch-action:pan-y}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.label{position:absolute;left:16px;bottom:14px;background:rgba(12,11,10,.72);padding:8px 12px;border-left:3px solid var(--seal);font-size:13px;line-height:1.45;max-width:min(320px,70%)}
+.label b{font:800 16px "Nanum Myeongjo",serif;display:block}
+.cues{max-width:1240px;margin:0 auto;padding:6px max(2vw,12px) 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px}
+.cue{position:relative;padding:8px 10px 8px;font-size:13px;color:#a69e8c;border-top:2px solid #2e2a26}
+.cue i{position:absolute;left:0;top:-2px;height:2px;background:var(--seal);width:0}
+.cue.on{color:#f3ecdc}.cue span{font-variant-numeric:tabular-nums;color:#7d766a;margin-right:6px}
+.note{max-width:1240px;margin:10px auto 0;padding:0 max(2vw,12px);font-size:13px;color:#8d8576}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:12px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:700;color:var(--mute);font-size:13px}
+td b{font-family:"Nanum Myeongjo",serif;font-size:17px}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.card p,.card li{color:var(--mute);font-size:15px}.card ul{padding-left:18px;margin:8px 0 0}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:12px}
+ol.steps li{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start}
+ol.steps li::before{counter-increment:s;content:counter(s);width:36px;height:36px;border-radius:50%;border:1.5px solid var(--seal);color:var(--seal);display:grid;place-items:center;font-weight:700}
+ol.steps p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.scroll{overflow-x:auto}
+@media(prefers-reduced-motion:reduce){.cue i{transition:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:12px}.stack td:empty{display:none}.fig{height:520px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band" style="padding-bottom:24px"><div class="wrap top">
+ <div><h1>겸재 정선 4선 — 살아 숨 쉬는 진경산수</h1>
+ <p class="lead">인왕제색도·금강전도·박연폭포·통천문암도를 <strong>LED 3D 아나몰픽</strong>과 <strong>살아 있는 디지털 액자</strong> 두 가지 매체에 맵핑한 기획안입니다. 아래 무대에서 작품과 매체를 바꿔 실제 연출을 미리 보세요. 마우스(터치)를 움직이면 관람 시점이 바뀝니다.</p></div>
+ <div class="seal" aria-hidden="true">謙<br>齋</div>
+</div></header>
+
+<section class="stagebox" aria-label="연출 미리보기">
+ <div class="bar">
+  <div class="tabs" id="tabs" role="group" aria-label="작품 선택"></div>
+  <div class="modes" role="group" aria-label="매체 선택">
+   <button id="mFrame" aria-pressed="true">디지털 액자</button>
+   <button id="mAna" aria-pressed="false">LED 3D 아나몰픽</button>
+   <label class="up" title="원본 이미지 위에 효과를 얹어 미리보기">원본 이미지 적용<input type="file" id="file" accept="image/*"></label>
+   <button id="fs">전체화면</button>
+  </div>
+ </div>
+ <div class="fig" id="fig"><canvas id="cv"></canvas><div class="label" id="label"></div></div>
+ <div class="cues" id="cues"></div>
+ <p class="note">무대의 그림은 겸재 화풍(적묵법·수직준·미점)을 코드로 재해석한 시안 이미지입니다. 실제 원작 스캔 이미지를 「원본 이미지 적용」으로 올리면 그 위에 안개·물·비 효과가 얹혀 미리보기 됩니다(효과 위치는 시안 기준).</p>
+</section>
+
+<section class="band"><div class="wrap">
+ <h2>작품별 콘텐츠 맵핑</h2>
+ <p class="lead" style="margin:0 0 18px">원칙: 모든 루프는 원작의 정지 화면에서 시작해 원작으로 돌아오며, 제발·낙관 영역은 움직이지 않습니다. 그림 속에 이미 있는 자연(비·안개·물·구름·파도)만 움직여 원작에 없는 요소를 더하지 않습니다.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>작품</th><th>원작 정보</th><th>살아 있는 디지털 액자</th><th>LED 3D 아나몰픽</th><th>사운드</th></tr></thead><tbody id="mapT"></tbody></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+ <h2>디스플레이 사양과 화면 비율</h2>
+ <div class="grid">
+  <div class="card"><h3>디지털 액자 (작품당 1대)</h3><ul>
+   <li>4K(3840×2160) 무광 AG 패널, 세로형 65″ 3대 + 가로형 75″ 1대(인왕제색도)</li>
+   <li>원작 비율 그대로 마스킹 — 비율을 늘리거나 자르지 않음</li>
+   <li>족자·액자 표구를 실물 프레임으로 제작, 패널 휘도 150–250 nit로 낮춰 종이 질감 유지</li>
+   <li>앰비언트 모드: 시간대·실제 날씨 연동(비 오는 날 인왕제색도는 소나기 장면부터)</li></ul></div>
+  <div class="card"><h3>LED 3D 아나몰픽 (코너형 L자)</h3><ul>
+   <li>예시 규모: 좌면 10 × 5 m + 우면 7 × 5 m, 실내 P2.5 / 옥외 P6–P8</li>
+   <li>P2.5 기준 좌면 4000 × 2000 px, 우면 2800 × 2000 px</li>
+   <li>스윗스팟(관람 지점)에 가상 카메라 배치 → 렌더 → 면별 UV 펼침 맵핑</li>
+   <li>큐브(액자 상자) 안에 원작을 넣고, 안개·물·봉우리·파도만 상자 밖으로 튀어나오게 연출</li></ul></div>
+ </div>
+ <div class="scroll" style="margin-top:18px"><table><thead><tr><th>작품</th><th class="num">원작 규격(세로×가로 cm)</th><th class="num">가로/세로 비</th><th class="num">4K 패널 안 사용 영역(px)</th></tr></thead><tbody id="ratioT"></tbody></table></div>
+ <p class="lead" style="font-size:13px">규격·소장처는 공개 자료 기준이며, 촬영·이미지 이용 협의 전에 각 소장처에 최종 확인이 필요합니다.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+ <h2>제작 파이프라인</h2>
+ <ol class="steps">
+  <li><div><h3>원본 이미지 확보와 이용 허락</h3><p>국립중앙박물관(인왕제색도), 리움미술관(금강전도), 간송미술관(통천문암도), 개인 소장(박연폭포)과 고해상도 촬영본 이용·변형 허락을 협의. 작품 저작권은 소멸했어도 소장처 촬영 이미지는 별도 이용 조건이 있음.</p></div></li>
+  <li><div><h3>레이어 분리와 가려진 곳 복원</h3><p>산·바위·나무·안개·물·인물·제발을 AI 분할 + 수작업으로 나누고, 레이어 뒤로 가려진 영역을 먹 질감에 맞게 인페인팅. 동양화 전공 자문으로 필선을 검수.</p></div></li>
+  <li><div><h3>깊이맵과 2.5D 카메라</h3><p>원근이 아닌 삼원법(고원·심원·평원)에 맞춰 레이어별 깊이를 배정. 액자는 미세한 시차(±1–2%)만, 아나몰픽은 큐브 깊이감을 크게.</p></div></li>
+  <li><div><h3>자연 요소 시뮬레이션</h3><p>안개는 볼류메트릭, 폭포·파도는 파티클·유체로 만들되, 결과를 먹 번짐 셰이더(번짐 확산 + 한지 결 오버레이)에 통과시켜 사진처럼 보이지 않게 함.</p></div></li>
+  <li><div><h3>아나몰픽 변환과 현장 검수</h3><p>스윗스팟 카메라로 렌더 후 좌·우 LED 면으로 펼침. 현장에서 실제 관람 높이(1.6 m)와 거리에서 왜곡을 보정.</p></div></li>
+  <li><div><h3>사운드와 운영</h3><p>빗소리·물소리·파도 앰비언트(액자는 무음 기본, 근접 센서로 소리), 아나몰픽은 20–40초 루프를 4작품 순환 + 정시 특별 쇼.</p></div></li>
+ </ol>
+</div></section>
+
+<script>
+{
+const WORKS=[
+ {id:'inwang',name:'인왕제색도',han:'仁王霽色圖',year:'1751년',size:[79.2,138.2],own:'국립중앙박물관 · 국보',
+  frame:'소나기가 그친 뒤 인왕산 골짜기의 안개가 흐르다 걷히고, 젖은 바위가 먹빛을 드러냄',
+  ana:'큐브 속 인왕산에서 안개가 상자 밖 관객 쪽으로 쏟아져 나왔다가 걷힘',
+  snd:'빗소리 → 처마 낙숫물 → 새소리',
+  cuesF:[[0,'소나기 — 젖은 먹빛의 인왕산'],[10,'비 그침 — 골짜기에서 안개가 피어오름'],[18,'제색(霽色) — 안개가 흘러가며 걷힘'],[32,'갠 바위 — 원작 구도로 복귀']],LF:40,
+  cuesA:[[0,'먹이 번지며 큐브 속 인왕산 형성'],[4,'안개가 큐브 밖 관객 쪽으로 쏟아짐'],[20,'안개 걷히며 바위 전면 부각'],[26,'먹 번짐 소멸 → 다음 작품']],LA:30},
+ {id:'geumgang',name:'금강전도',han:'金剛全圖',year:'1734년',size:[130.6,94.1],own:'리움미술관 · 국보',
+  frame:'구름 바다에 잠긴 일만이천봉 위로 새벽빛이 훑고, 구름이 원형 구도를 따라 천천히 회전',
+  ana:'골산 봉우리들이 큐브 위로 솟구치고, 구름띠가 큐브 앞뒤를 감싸 돎',
+  snd:'바람 · 산사 풍경 소리',
+  cuesF:[[0,'새벽 — 구름 바다에 잠긴 일만이천봉'],[10,'빛이 흰 바위 봉우리를 훑고 지나감'],[22,'구름이 원형 구도를 따라 회전'],[30,'원작 구도로 정착']],LF:36,
+  cuesA:[[0,'먹이 번지며 금강산 형성'],[4,'봉우리들이 큐브 밖으로 솟아오름'],[12,'구름띠가 큐브 앞뒤로 감싸 돎'],[20,'봉우리 하강 → 소멸']],LA:30},
+ {id:'bakyeon',name:'박연폭포',han:'朴淵瀑布',year:'18세기',size:[119.5,52],own:'개인 소장',
+  frame:'긴 물줄기가 실제로 떨어지고 고모담 위로 물보라가 피어오름',
+  ana:'폭포수가 큐브 아래로 넘쳐 바닥까지 떨어지고, 바닥 수면에 파문이 번짐',
+  snd:'굵은 낙수음(저음 강조) · 물보라',
+  cuesF:[[0,'물줄기 낙하 — 실시간 폭포'],[8,'물보라가 고모담 위로 피어오름'],[16,'물안개가 절벽을 타고 오름']],LF:24,
+  cuesA:[[0,'먹이 번지며 절벽 형성'],[4,'폭포수가 큐브 밖으로 넘쳐 바닥까지 낙하'],[12,'바닥 수면에 파문과 물보라'],[24,'수량이 줄며 원작 정지 → 소멸']],LA:30},
+ {id:'tongcheon',name:'통천문암도',han:'通川門巖圖',year:'18세기',size:[131.6,53.4],own:'간송미술관',
+  frame:'겹겹의 물결이 끝없이 밀려오고, 나귀 탄 선비 일행이 문암 사이를 천천히 지나감',
+  ana:'파도가 점점 커져 큐브 상단을 넘어 관객 쪽으로 덮치고 물방울이 흩어짐',
+  snd:'파도 · 나귀 방울 소리',
+  cuesF:[[0,'겹겹의 물결이 밀려옴'],[10,'나귀 탄 선비가 문암 사이를 지남'],[34,'파도 잔잔 — 원작 구도']],LF:40,
+  cuesA:[[0,'먹이 번지며 바다 형성'],[4,'파도가 커져 큐브 상단을 넘어 덮침'],[19,'잔잔해짐 → 소멸']],LA:24}
+];
+
+/* ---------- 노이즈 · 붓 도구 ---------- */
+const hash=(x,y)=>{let h=Math.imul(x|0,374761393)+Math.imul(y|0,668265263);h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
+const sm=t=>t*t*(3-2*t),cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
+const vn=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),u=sm(x-i),v=sm(y-j),a=hash(i,j),b=hash(i+1,j),c=hash(i,j+1),d=hash(i+1,j+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v};
+const fbm=(x,y)=>vn(x,y)*.55+vn(x*2.1+7,y*2.1)*.3+vn(x*4.3,y*4.3+3)*.15;
+let S=1;const R=()=>(S=(S*16807)%2147483647)/2147483647;
+const ink=a=>`rgba(26,22,18,${a})`,PAPER='rgb(226,214,184)';
+function sprite(rgb,soft){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,`rgba(${rgb},1)`);r.addColorStop(soft,`rgba(${rgb},.42)`);r.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=r;g.fillRect(0,0,128,128);return c}
+const MIST=sprite('244,238,222',.45),SPRAY=sprite('255,255,252',.3);
+function blob(c,sp,x,y,s,a,sy=.55){if(a<=0)return;c.globalAlpha=Math.min(1,a);c.drawImage(sp,x-s/2,y-s*sy/2,s,s*sy);c.globalAlpha=1}
+function poly(c,p){c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath()}
+// 산 윤곽: x0~x1, 바닥 base, 정상(px,py), 지수 k(작을수록 둥근 바위)
+function mtn(x0,x1,base,px,py,k,rough,seed){const p=[],n=60,hw=Math.max(px-x0,x1-px);for(let i=0;i<=n;i++){const x=lerp(x0,x1,i/n),f=Math.pow(Math.max(0,1-Math.abs(x-px)/hw),k);p.push([x,base-(base-py)*f+(fbm(i*.25+seed,seed)-.5)*rough])}p.push([x1,base+rough*2],[x0,base+rough*2]);return p}
+function wash(c,p,y0,y1,a0,a1,col='26,22,18'){poly(c,p);const g=c.createLinearGradient(0,y0,0,y1);g.addColorStop(0,`rgba(${col},${a0})`);g.addColorStop(1,`rgba(${col},${a1})`);c.fillStyle=g;c.fill()}
+// 수직 붓질(적묵·수직준)
+function strokes(c,p,n,o){c.save();poly(c,p);c.clip();let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of p){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
+ c.lineCap='round';for(let i=0;i<n;i++){const x=lerp(x0,x1,R()),y=lerp(y0,y1,R()),l=lerp(o.l[0],o.l[1],R());c.strokeStyle=o.col?o.col(R()):ink(lerp(o.a[0],o.a[1],R()));c.lineWidth=lerp(o.w[0],o.w[1],R());c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+(R()-.5)*o.w[1],y+l*.5,x+(o.tilt||0)*l+(R()-.5)*o.w[1]*.6,y+l);c.stroke()}c.restore()}
+function dots(c,x,y,r,n,a){c.fillStyle=ink(a);for(let i=0;i<n;i++){c.beginPath();c.ellipse(x+(R()-.5)*r*2,y+(R()-.5)*r*.7,r*.16*(.6+R()),r*.08*(.6+R()),0,0,7);c.fill()}}
+function pine(c,x,y,s,a=.85){c.strokeStyle=ink(a);c.lineWidth=Math.max(1,s*.05);c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+s*.08,y-s*.5,x-s*.02,y-s);c.stroke();for(let k=0;k<5;k++)dots(c,x+(R()-.5)*s*.1,y-s*(.4+k*.14),s*(.42-k*.06),7,a*.9)}
+function house(c,x,y,s){c.strokeStyle=ink(.75);c.lineWidth=Math.max(1,s*.04);c.fillStyle='rgba(236,226,200,.95)';c.fillRect(x-s*.45,y-s*.35,s*.9,s*.35);c.strokeRect(x-s*.45,y-s*.35,s*.9,s*.35);poly(c,[[x-s*.65,y-s*.33],[x-s*.4,y-s*.62],[x+s*.4,y-s*.62],[x+s*.65,y-s*.33]]);c.fillStyle=ink(.55);c.fill();c.stroke()}
+function person(c,x,y,s,a=.8){c.fillStyle=ink(a);c.beginPath();c.arc(x,y-s*.82,s*.11,0,7);c.fill();poly(c,[[x-s*.16,y],[x-s*.08,y-s*.68],[x+s*.08,y-s*.68],[x+s*.16,y]]);c.fill()}
+function seal(c,x,y,s){c.fillStyle='rgba(170,40,32,.82)';c.fillRect(x,y,s,s);c.strokeStyle='rgba(235,215,190,.75)';c.lineWidth=s*.08;c.strokeRect(x+s*.15,y+s*.15,s*.7,s*.7);c.beginPath();c.moveTo(x+s*.5,y+s*.2);c.lineTo(x+s*.5,y+s*.8);c.moveTo(x+s*.2,y+s*.5);c.lineTo(x+s*.8,y+s*.5);c.stroke()}
+function script(c,x,y,cols,len,s){c.fillStyle=ink(.62);for(let i=0;i<cols;i++)for(let j=0;j<len;j++){const yy=y+j*s*1.25;c.fillRect(x-i*s*1.4,yy,s*(.5+R()*.5),s*.14);c.fillRect(x-i*s*1.4+s*.3,yy-s*.3,s*.13,s*(.6+R()*.5))}}
+function paper(c,W,H,P){c.fillStyle=PAPER;c.fillRect(-P,-P,W+2*P,H+2*P);const g=c.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'rgba(120,90,40,0)');g.addColorStop(1,'rgba(120,90,40,.28)');c.fillStyle=g;c.fillRect(-P,-P,W+2*P,H+2*P);
+ for(let i=0;i<W*H/700;i++){c.fillStyle=`rgba(110,85,50,${R()*.07})`;c.fillRect(R()*W,R()*H,1+R()*2,1+R()*2)}for(let i=0;i<14;i++)blob(c,sprite('140,110,60',.5),R()*W,R()*H,W*(.1+R()*.3),.06,1)}
+
+/* ---------- 장면 정의: layers {z, st:정적 그리기 | dy:동적(t,tl,mode), base:원본이미지 모드에선 생략} ---------- */
+const SC={};
+SC.inwang={layers:[
+ {z:.05,st:(c,W,H,P)=>{S=11;paper(c,W,H,P);wash(c,mtn(-.05*W,.42*W,.64*H,.14*W,.36*H,1.4,H*.03,3),.36*H,.64*H,.16,.05);wash(c,mtn(.58*W,1.05*W,.62*H,.92*W,.33*H,1.3,H*.03,5),.33*H,.62*H,.16,.05)}},
+ {z:.3,st:(c,W,H)=>{S=21;const side=[mtn(.08*W,.4*W,.6*H,.24*W,.2*H,.75,H*.02,1),mtn(.62*W,.98*W,.62*H,.8*W,.28*H,.8,H*.02,2)];
+   for(const p of side){wash(c,p,.2*H,.6*H,.42,.18);strokes(c,p,90,{a:[.1,.3],w:[W*.004,W*.01],l:[H*.03,H*.08]});for(let i=4;i<p.length-3;i+=3)dots(c,p[i][0],p[i][1]+H*.02,W*.018,5,.75)}
+   for(const[a,b,px,py,sd]of[[.26,.6,.42,.14,9],[.4,.75,.56,.07,4],[.33,.68,.5,.1,7]]){const pk=mtn(a*W,b*W,.6*H,px*W,py*H,.35,H*.05,sd);wash(c,pk,py*H,.6*H,.72,.4);
+   strokes(c,pk,150,{a:[.25,.6],w:[W*.008,W*.024],l:[H*.08,H*.22],tilt:.05});
+   strokes(c,pk,22,{col:()=>`rgba(226,214,184,${.2+R()*.3})`,w:[W*.003,W*.008],l:[H*.05,H*.15]});
+   poly(c,pk);c.strokeStyle=ink(.5);c.lineWidth=W*.002;c.stroke()}}},
+ {z:.42,dy:(c,W,H,t,tl,m)=>{const A=m.ana?(tl<20?.6:.6-.4*sm(cl((tl-20)/6))):tl<18?.75:tl<32?.75-.5*sm((tl-18)/14):.25+.5*sm((tl-32)/8);
+   for(let k=0;k<16;k++){const x=((k/16+t*.012)%1.2-.1)*W,y=H*(.5+.05*Math.sin(k*1.7)+.05*(fbm(k,t*.1)-.5));blob(c,MIST,x,y,W*(.14+.1*hash(k,3)),A)}
+   for(let k=0;k<12;k++){const x=((k/12-t*.008+5)%1.2-.1)*W,y=H*(.64+.03*Math.sin(k*2.3));blob(c,MIST,x,y,W*.18,A*.8)}}},
+ {z:.6,st:(c,W,H)=>{S=31;const l=mtn(-.05*W,.46*W,1.06*H,.12*W,.66*H,.8,H*.03,4),r=mtn(.5*W,1.05*W,1.06*H,.86*W,.7*H,.9,H*.03,6);
+   for(const p of[l,r]){wash(c,p,.66*H,H,.34,.16);strokes(c,p,70,{a:[.1,.25],w:[W*.003,W*.008],l:[H*.02,H*.06]})}
+   for(let i=0;i<13;i++)pine(c,W*(.02+i*.03+R()*.02),H*(.86+R()*.12),H*(.12+R()*.08));
+   for(let i=0;i<9;i++)pine(c,W*(.6+i*.045),H*(.9+R()*.08),H*(.1+R()*.08));
+   house(c,.77*W,.86*H,W*.07);script(c,.95*W,.06*H,2,6,W*.012);seal(c,.9*W,.3*H,W*.018)}},
+ {z:.5,dy:(c,W,H,t,tl,m)=>{if(m.ana)return;const a=tl<10?.5:.5*(1-sm(cl((tl-10)/4)));if(a<=0)return;c.strokeStyle=`rgba(70,70,74,${a*.5})`;c.lineWidth=Math.max(1,W*.0015);c.beginPath();
+   for(let i=0;i<160;i++){const x=hash(i,1)*W*1.2-W*.1,y=((hash(i,2)+t*1.4)%1)*H*1.1-H*.1;c.moveTo(x,y);c.lineTo(x-W*.01,y+H*.06)}c.stroke();c.fillStyle=`rgba(30,30,40,${a*.12})`;c.fillRect(0,0,W,H)}},
+ {z:.8,dy:(c,W,H,t)=>{for(let k=0;k<8;k++)blob(c,MIST,((k/8+t*.02)%1.3-.15)*W,H*(.9+.04*Math.sin(k+t*.3)),W*.22,.45)}}
+],
+ popBack(){},
+ pop(c,box,t,tl,r){const k=cl((tl-4)/3)*(1-cl((tl-20)/5));for(let i=0;i<14;i++){const p=(t*.07+i/14)%1,d=lerp(.3,2.3,p),rc=box(d),u=.15+.7*hash(i,5),v=.55+.1*Math.sin(i);
+   blob(c,MIST,rc.x+u*rc.w,rc.y+v*rc.h+rc.h*.1*p,rc.w*(.22+.1*hash(i,6)),k*r*Math.sin(p*Math.PI)*.75)}}};
+
+SC.geumgang={layers:[
+ {z:.05,st:(c,W,H,P)=>{S=12;paper(c,W,H,P);c.save();c.beginPath();c.ellipse(W*.5,H*.52,W*.47,H*.44,0,0,7);c.fillStyle='rgba(60,80,70,.07)';c.fill();c.restore()}},
+ {z:.28,st:(c,W,H)=>{S=22;c.save();c.beginPath();c.ellipse(W*.5,H*.52,W*.48,H*.45,0,0,7);c.clip();
+   for(let i=0;i<7;i++){const cx=W*(.12+.07*i),by=H*(.5+i*.06),p=mtn(cx-W*.2,cx+W*.2,by+H*.12,cx,by-H*.1,.6,H*.02,i);wash(c,p,by-H*.1,by+H*.12,.28,.12,'70,95,78');
+    for(let j=0;j<8;j++)dots(c,cx+(R()-.5)*W*.2,by-H*.05+R()*H*.1,W*.03,5,.7)}c.restore()}},
+ {z:.45,st:(c,W,H)=>{S=32;c.save();c.beginPath();c.ellipse(W*.5,H*.52,W*.48,H*.45,0,0,7);c.clip();const pk=[];
+   for(let i=0;i<170;i++){const a=R()*7,rr=Math.sqrt(R()),x=W*(.5+Math.cos(a)*rr*.46),y=H*(.52+Math.sin(a)*rr*.42);if(x<W*(.36+(.6-y/H)*.2))continue;const d=1-Math.hypot((x-W*.55)/W,(y-H*.2)/H);pk.push([x,y,H*(.05+.11*cl(d)*R()+.03)])}
+   pk.sort((a,b)=>a[1]-b[1]);for(const[x,y,h]of pk){const w=h*.24;poly(c,[[x-w/2,y],[x-w*.18,y-h*.7],[x+w*.02,y-h],[x+w*.2,y-h*.72],[x+w/2,y]]);c.fillStyle='rgb(232,222,196)';c.fill();c.strokeStyle=ink(.72);c.lineWidth=Math.max(1,W*.0018);c.stroke();
+    c.lineWidth=Math.max(.8,W*.0012);c.strokeStyle=ink(.42);for(let j=1;j<3;j++){const xx=x-w/2+w*j/3;c.beginPath();c.moveTo(xx,y);c.lineTo(lerp(xx,x,.6),y-h*.75);c.stroke()}if(R()<.35)dots(c,x,y-h*.08,w*.6,3,.6)}
+   c.restore();script(c,W*.93,H*.05,3,5,W*.014);seal(c,W*.86,H*.25,W*.025)}},
+ {z:.5,dy:(c,W,H,t,tl,m)=>{const A=m.ana?.5:tl<10?.85:tl<30?.85-.35*sm((tl-10)/20):.5+.35*sm((tl-30)/6);
+   for(let k=0;k<44;k++){const a=k/44*6.283+t*.025;blob(c,MIST,W*(.5+Math.cos(a)*.47*(1+.05*Math.sin(k*3))),H*(.53+Math.sin(a)*.43),W*(.3+.12*hash(k,2)),A*.45,.7)}
+   for(let k=0;k<10;k++)blob(c,MIST,W*(.3+.5*hash(k,9))+Math.sin(t*.2+k)*W*.03,H*(.55+.3*hash(k,8)),W*.18,A*.6)}},
+ {z:.5,dy:(c,W,H,t,tl,m)=>{if(m.ana)return;const p=cl((tl-10)/12);if(p<=0||p>=1)return;const x=lerp(-.4,1.4,p)*W,g=c.createLinearGradient(x-W*.25,0,x+W*.25,H*.3);g.addColorStop(0,'rgba(255,246,220,0)');g.addColorStop(.5,'rgba(255,246,220,.3)');g.addColorStop(1,'rgba(255,246,220,0)');c.fillStyle=g;c.fillRect(0,0,W,H)}}
+],
+ popBack(c,box,t,tl,r){this.ring(c,box,t,r,false)},
+ ring(c,box,t,r,front){const rc=box(1);for(let k=0;k<26;k++){const a=k/26*6.283+t*.35,s=Math.sin(a);if((s>0)!==front)continue;const d=1+s*.6,q=box(d);blob(c,MIST,q.x+q.w*(.5+Math.cos(a)*.75),q.y+q.h*(.62+Math.sin(k*1.3)*.04),rc.w*(.4+.15*s),r*.55,.6)}},
+ pop(c,box,t,tl,r){const up=sm(cl((tl-4)/4))*(1-sm(cl((tl-20)/4)));if(up>0){S=77;const rc=box(1.15);for(let i=0;i<9;i++){const x=rc.x+rc.w*(.2+.6*i/8+(R()-.5)*.05),y=rc.y+rc.h*.32,h=rc.h*(.25+.3*R()+(i===4?.2:0))*up,w=h*.26+2;
+   poly(c,[[x-w/2,y],[x-w*.18,y-h*.7],[x,y-h],[x+w*.2,y-h*.72],[x+w/2,y]]);const g=c.createLinearGradient(0,y-h,0,y);g.addColorStop(0,'rgb(236,226,200)');g.addColorStop(1,'rgba(120,110,95,.95)');c.fillStyle=g;c.fill();c.strokeStyle='rgba(20,18,16,.7)';c.lineWidth=2;c.stroke()}}
+  this.ring(c,box,t,r,true)}};
+
+SC.bakyeon={layers:[
+ {z:.05,st:(c,W,H,P)=>{S=13;paper(c,W,H,P);wash(c,mtn(-.05*W,1.05*W,.14*H,.5*W,.02*H,1,H*.01,2),0,.14*H,.15,.05)}},
+ {z:.38,dy:(c,W,H,t,tl,m)=>{const f=m.ana?1-sm(cl((tl-24)/3)):1,x0=W*.44,x1=W*.56,y0=H*.04,y1=H*.74;const g=c.createLinearGradient(x0,0,x1,0);g.addColorStop(0,'rgba(120,120,115,.35)');g.addColorStop(.2,'rgba(245,242,232,.95)');g.addColorStop(.8,'rgba(245,242,232,.95)');g.addColorStop(1,'rgba(120,120,115,.35)');c.fillStyle=g;c.fillRect(x0,y0,x1-x0,y1-y0);
+   c.lineCap='round';for(let k=0;k<34;k++){const x=lerp(x0+W*.008,x1-W*.008,k/33)+Math.sin(t*3+k)*W*.002,sp=.55+.35*hash(k,1);c.strokeStyle=`rgba(${k%3?'150,150,145':'255,255,255'},${.55*f})`;c.lineWidth=Math.max(1,W*.004*hash(k,2)+1);c.beginPath();
+    for(let j=0;j<5;j++){const y=y0+(((j/5+t*sp+hash(k,3))%1))*(y1-y0),l=(y1-y0)*(.06+.05*hash(k,j));c.moveTo(x,y);c.lineTo(x,Math.min(y1,y+l))}c.stroke()}
+   for(let k=0;k<7;k++)blob(c,SPRAY,W*(.5+.13*Math.sin(t*.7+k*2)),H*(.73-.04*((t*.3+k/7)%1)),W*(.3+.1*hash(k,4)),.55*f)}},
+ {z:.4,st:(c,W,H)=>{S=23;const L=[[-.05,-.02],[.4,0],[.43,.1],[.45,.22],[.43,.36],[.46,.5],[.44,.63],[.4,.74],[.2,.78],[-.05,.8]],Rr=[[.56,-.02],[1.05,-.02],[1.05,.74],[.82,.78],[.62,.74],[.58,.6],[.55,.46],[.57,.3],[.55,.14]];
+   for(const s of[L,Rr]){const p=s.map(q=>[q[0]*W,q[1]*H]);wash(c,p,0,.8*H,.7,.5);strokes(c,p,260,{a:[.3,.7],w:[W*.012,W*.035],l:[H*.04,H*.12],tilt:.08});strokes(c,p,50,{col:()=>`rgba(226,214,184,${.2+R()*.3})`,w:[W*.004,W*.012],l:[H*.03,H*.08]});poly(c,p);c.strokeStyle=ink(.6);c.lineWidth=W*.004;c.stroke()}
+   for(let i=0;i<8;i++)pine(c,W*(.04+R()*.32),H*(.04+R()*.1),H*.05,.8);for(let i=0;i<6;i++)pine(c,W*(.66+R()*.3),H*(.05+R()*.1),H*.05,.8)}},
+ {z:.62,st:(c,W,H)=>{S=33;c.beginPath();c.ellipse(W*.5,H*.78,W*.3,H*.03,0,0,7);c.fillStyle='rgba(60,70,70,.12)';c.fill();
+   const a=mtn(-.05*W,.42*W,1.04*H,.08*W,.8*H,.8,H*.02,1),b=mtn(.55*W,1.05*W,1.04*H,.95*W,.82*H,.9,H*.02,2);for(const p of[a,b]){wash(c,p,.8*H,H,.55,.35);strokes(c,p,80,{a:[.25,.5],w:[W*.01,W*.025],l:[H*.02,H*.05]})}
+   house(c,.78*W,.87*H,W*.16);for(let i=0;i<4;i++)pine(c,W*(.62+i*.09),H*(.95+R()*.03),H*.09,.85);for(let i=0;i<4;i++)pine(c,W*(.05+i*.09),H*(.93+R()*.05),H*.08,.85);
+   person(c,.45*W,.95*H,H*.022);person(c,.5*W,.955*H,H*.02);script(c,W*.12,H*.08,1,5,W*.03);seal(c,W*.08,H*.28,W*.05)}},
+ {z:.8,dy:(c,W,H,t,tl)=>{const a=.35+.25*sm(cl((tl-16)/4));for(let k=0;k<6;k++)blob(c,MIST,W*(.5+.4*Math.sin(t*.15+k*1.1)),H*(.82-.25*((t*.03+k/6)%1)),W*.5,a*.6)}}
+],
+ popBack(){},
+ pop(c,box,t,tl,r,st){const f=sm(cl((tl-4)/3))*(1-sm(cl((tl-22)/3)));if(f<=0)return;const B=box(0),O=box(1),fy=Math.min(st.H*.97,O.y+O.h+(st.H-O.y-O.h)*.75);
+   c.lineCap='round';for(let k=0;k<30;k++){const u=.445+.11*k/29,xb=B.x+u*B.w,yb=B.y+.74*B.h,xf=O.x+u*O.w;c.strokeStyle=`rgba(${k%3?'205,215,220':'255,255,255'},${.6*f})`;c.lineWidth=1+2*hash(k,7);c.beginPath();
+    for(let j=0;j<6;j++){const p=(j/6+t*(.7+.3*hash(k,1)))%1,p2=Math.min(1,p+.07);const P=q=>[lerp(xb,xf*1.0+(xf-xb)*.3,q),lerp(yb,fy,q*q*.6+q*.4)];const a=P(p),b=P(p2);c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1])}c.stroke()}
+   const cx=O.x+.5*O.w;for(let i=0;i<4;i++){const p=(t*.35+i/4)%1;c.strokeStyle=`rgba(200,220,230,${(1-p)*.5*f})`;c.lineWidth=2;c.beginPath();c.ellipse(cx,fy,O.w*(.1+p*.8),O.w*(.02+p*.12),0,0,7);c.stroke()}
+   for(let k=0;k<8;k++)blob(c,SPRAY,cx+Math.sin(t+k)*O.w*.2,fy-O.w*.05*((t*.5+k/8)%1),O.w*.5,.35*f)}};
+
+SC.tongcheon={layers:[
+ {z:.05,st:(c,W,H,P)=>{S=14;paper(c,W,H,P);c.fillStyle='rgba(70,85,95,.06)';c.fillRect(0,0,W,H*.64)}},
+ {z:.3,base:true,dy:(c,W,H,t,tl,m)=>{const amp=m.ana?1+1.2*sm(cl((tl-4)/4))*(1-sm(cl((tl-18)/3))):(tl<34?1:1-.4*sm((tl-34)/6));
+   for(let r=0;r<20;r++){const q=r/19,yr=H*(.03+Math.pow(q,1.25)*.6),A=H*(.004+.02*q)*amp,lam=W*(.14+.4*q),ph=t*(.5+.4*q)+r*1.3,f=x=>yr+A*Math.sin(x/lam*6.283-ph)+A*.35*Math.sin(x/lam*13-ph*1.7);
+    c.beginPath();c.moveTo(-5,f(-5));for(let x=-5;x<=W+5;x+=W/60)c.lineTo(x,f(x));c.lineTo(W+5,H*.66);c.lineTo(-5,H*.66);c.closePath();c.fillStyle='rgb(228,217,190)';c.fill();
+    c.beginPath();for(let x=-5;x<=W+5;x+=W/60)x<0?c.moveTo(x,f(x)):c.lineTo(x,f(x));c.strokeStyle=ink(.5);c.lineWidth=Math.max(1,W*(.002+.004*q));c.stroke();
+    const n0=Math.floor(-ph/6.283)-1;for(let n=n0;n<n0+W/lam+3;n++){const xc=lam*((ph-1.5708)/6.283+n+1);if(xc<0||xc>W)continue;const yc=f(xc);c.beginPath();c.arc(xc+A*.6,yc+A*.35,A*.6,Math.PI,Math.PI*2.4);c.stroke();dots(c,xc+A*1.2,yc-A*.2,A*.9,2,.35)}}}},
+ {z:.5,st:(c,W,H)=>{S=24;const g=[[[.1,.9],[.12,.6],[.17,.47],[.26,.42],[.33,.5],[.34,.9]],[[.43,.9],[.44,.55],[.5,.44],[.6,.47],[.62,.62],[.6,.9]],[[.72,.9],[.74,.66],[.86,.6],[1.05,.62],[1.05,.92]]];
+   for(const s of g){const p=s.map(q=>[q[0]*W,q[1]*H]);wash(c,p,.42*H,.9*H,.8,.55);strokes(c,p,140,{a:[.3,.7],w:[W*.01,W*.03],l:[H*.03,H*.08]});strokes(c,p,30,{col:()=>`rgba(226,214,184,${.2+R()*.3})`,w:[W*.004,W*.01],l:[H*.02,H*.05]});poly(c,p);c.strokeStyle=ink(.7);c.lineWidth=W*.004;c.stroke()}
+   for(let i=0;i<5;i++)pine(c,W*(.15+i*.04),H*(.46+R()*.02),H*.05,.8);script(c,W*.9,H*.04,2,4,W*.03);seal(c,W*.8,H*.2,W*.05)}},
+ {z:.65,st:(c,W,H)=>{S=34;wash(c,[[-.05*W,.88*H],[1.05*W,.86*H],[1.05*W,1.05*H],[-.05*W,1.05*H]],.86*H,H,.1,.22);for(let i=0;i<7;i++)dots(c,W*R(),H*(.9+R()*.08),W*.08,6,.55)}},
+ {z:.66,dy:(c,W,H,t,tl,m)=>{const p=m.ana?.5:cl((tl-8)/26),x=lerp(.95,.05,p)*W,y=H*.9,s=H*.03,b=Math.sin(t*6)*s*.04;c.fillStyle=ink(.8);
+   c.beginPath();c.ellipse(x,y-s*.55+b,s*.5,s*.22,0,0,7);c.fill();for(const d of[-.35,.3])c.fillRect(x+d*s,y-s*.45,s*.07,s*.45);c.beginPath();c.ellipse(x-s*.52,y-s*.82+b,s*.1,s*.18,-.5,0,7);c.fill();person(c,x,y-s*.65+b,s*.75);person(c,x+s*.9,y,s*.85,.7)}}
+],
+ popBack(){},
+ pop(c,box,t,tl,r){const k=sm(cl((tl-4)/3))*(1-sm(cl((tl-18)/3)));if(k<=0)return;for(let w=0;w<2;w++){const p=((t*.12+w*.5)%1),d=lerp(.4,1.9,p),q=box(d),h=q.h*.22*Math.sin(p*Math.PI)*k,y=q.y+q.h*.06;
+   c.beginPath();c.moveTo(q.x,y+h*.4);for(let i=0;i<=40;i++){const x=q.x+q.w*i/40;c.lineTo(x,y-h*Math.pow(Math.sin(i/40*Math.PI),.6)*(.8+.2*Math.sin(i*.6+t*2)))}c.lineTo(q.x+q.w,y+h*.4);c.closePath();
+   const g=c.createLinearGradient(0,y-h,0,y+h*.4);g.addColorStop(0,`rgba(240,232,210,${.9*Math.sin(p*Math.PI)})`);g.addColorStop(1,'rgba(240,232,210,0)');c.fillStyle=g;c.fill();c.strokeStyle=`rgba(30,28,24,${.7*Math.sin(p*Math.PI)})`;c.lineWidth=2.5;c.stroke();
+   for(let i=0;i<40;i++){const a=hash(i,w)*6.283,v=p*q.w*.25;blob(c,SPRAY,q.x+q.w*hash(i,w+5)+Math.cos(a)*v*.3,y-h-v*(.4+hash(i,3)*.6)+p*p*q.h*.4,q.w*.03,Math.sin(p*Math.PI)*k*.9,1)}}}};
+
+/* ---------- 무대 ---------- */
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),fig=document.getElementById('fig');
+let cur=0,ana=false,img=null,built=null,t0=performance.now()/1000;const par={x:0,y:0,tx:0,ty:0,last:-99};
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function aspect(w){return w.size[1]/w.size[0]}
+function build(W,H){const w=WORKS[cur],sc=SC[w.id],P=Math.round(Math.max(W,H)*.06),L=[];
+ for(const l of sc.layers){if(!l.st)continue;if(img)continue;const c=document.createElement('canvas');c.width=W+2*P;c.height=H+2*P;const g=c.getContext('2d');g.translate(P,P);l.st(g,W,H,P);L.push({z:l.z,cv:c})}
+ if(img){const c=document.createElement('canvas');c.width=W+2*P;c.height=H+2*P;const g=c.getContext('2d'),s=Math.max((W+2*P)/img.width,(H+2*P)/img.height);g.drawImage(img,(W+2*P-img.width*s)/2,(H+2*P-img.height*s)/2,img.width*s,img.height*s);L.push({z:.05,cv:c})}
+ built={key:cur+'|'+W+'|'+H+'|'+(img?1:0),W,H,P,L}}
+function painting(c,rc,t,tl,m){const{W,H,P}=built,s=rc.w/W,sc=SC[WORKS[cur].id],k=rc.w*.035;c.save();c.beginPath();c.rect(rc.x,rc.y,rc.w,rc.h);c.clip();
+ const items=[...built.L.map(l=>({z:l.z,cv:l.cv})),...sc.layers.filter(l=>l.dy&&!(img&&l.base)).map(l=>({z:l.z,dy:l.dy}))].sort((a,b)=>a.z-b.z);
+ for(const it of items){const dx=par.x*it.z*k,dy=par.y*it.z*k*.6;if(it.cv)c.drawImage(it.cv,rc.x-P*s+dx,rc.y-P*s+dy,it.cv.width*s,it.cv.height*s);else{c.save();c.translate(rc.x+dx,rc.y+dy);c.scale(s,s);it.dy(c,W,H,t,tl,m);c.restore()}}
+ c.restore()}
+function fit(a,mw,mh){let w=mw,h=w/a;if(h>mh){h=mh;w=h*a}return{w,h}}
+function drawFrame(c,W,H,t,tl){const w=WORKS[cur],a=aspect(w),port=a<1;
+ const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2b2722');g.addColorStop(1,'#141210');c.fillStyle=g;c.fillRect(0,0,W,H);
+ const sp=c.createRadialGradient(W/2,H*.35,0,W/2,H*.4,Math.max(W,H)*.55);sp.addColorStop(0,'rgba(255,236,200,.16)');sp.addColorStop(1,'rgba(255,236,200,0)');c.fillStyle=sp;c.fillRect(0,0,W,H);
+ c.fillStyle='rgba(0,0,0,.35)';c.fillRect(0,H*.9,W,H*.1);
+ const sz=port?fit(a,W*.6,H*.62):fit(a,W*.7,H*.66),x=(W-sz.w)/2,y=port?H*.14:(H-sz.h)/2-H*.03,rc={x,y,w:sz.w,h:sz.h};
+ const key=cur+'|'+Math.round(sz.w)+'|'+Math.round(sz.h)+'|'+(img?1:0);if(!built||built.key!==key)build(Math.round(sz.w),Math.round(sz.h));
+ c.save();c.shadowColor='rgba(0,0,0,.6)';c.shadowBlur=W*.03;c.shadowOffsetY=W*.01;
+ if(port){const m=sz.w*.12,top=sz.h*.12,bot=sz.h*.07;c.fillStyle='#3c4650';c.fillRect(x-m,y-top,sz.w+2*m,sz.h+top+bot);c.shadowColor='transparent';c.fillStyle='#cdc3a6';c.fillRect(x-m*.75,y-top*.55,sz.w+m*1.5,sz.h+top*.55+bot*.55);
+  c.fillStyle='#3a2a1c';c.fillRect(x-m*1.1,y-top-6,sz.w+2.2*m,8);c.fillRect(x-m*1.2,y+sz.h+bot-2,sz.w+2.4*m,10);c.beginPath();c.arc(x-m*1.25,y+sz.h+bot+3,7,0,7);c.arc(x+sz.w+m*1.25,y+sz.h+bot+3,7,0,7);c.fill();
+  c.strokeStyle='#8a7a5a';c.lineWidth=1.5;c.beginPath();c.moveTo(x-m*.6,y-top-6);c.lineTo(W/2,y-top-H*.08);c.lineTo(x+sz.w+m*.6,y-top-6);c.stroke()}
+ else{const m=sz.w*.06;c.fillStyle='#2a1f16';c.fillRect(x-m-14,y-m-14,sz.w+2*m+28,sz.h+2*m+28);c.shadowColor='transparent';c.fillStyle='#e6dfcf';c.fillRect(x-m,y-m,sz.w+2*m,sz.h+2*m)}
+ c.restore();painting(c,rc,t,tl,{ana:false});
+ const gl=c.createLinearGradient(x,y,x+sz.w,y+sz.h);gl.addColorStop(.3,'rgba(255,255,255,0)');gl.addColorStop(.45,'rgba(255,255,255,.05)');gl.addColorStop(.55,'rgba(255,255,255,0)');c.fillStyle=gl;c.fillRect(x,y,sz.w,sz.h)}
+let LED=null;function ledGrid(W,H){const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#07080a';g.fillRect(0,0,W,H);g.fillStyle='rgba(255,255,255,.025)';const s=Math.max(4,W/320);for(let x=0;x<W;x+=s)g.fillRect(x,0,1,H);for(let y=0;y<H;y+=s)g.fillRect(0,y,W,1);
+ g.fillStyle='rgba(255,255,255,.03)';g.fillRect(W*.52,0,W*.48,H);g.fillStyle='rgba(255,255,255,.08)';g.fillRect(W*.52,0,1.5,H);return c}
+function drawAna(c,W,H,t,tl,L){const w=WORKS[cur],a=aspect(w),sc=SC[w.id];if(!LED||LED.width!==W||LED.height!==H)LED=ledGrid(W,H);c.drawImage(LED,0,0);
+ const sz=fit(a,W*.46,H*.6),O={x:(W-sz.w)/2,y:H*.17,w:sz.w,h:sz.h},V={x:W*.5+par.x*W*.12,y:H*.42+par.y*H*.08},dep=.24;
+ const box=d=>{const f=1-dep*(1-d);return{x:V.x+(O.x-V.x)*f,y:V.y+(O.y-V.y)*f,w:O.w*f,h:O.h*f}},B=box(0);
+ const key=cur+'|'+Math.round(O.w)+'|'+Math.round(O.h)+'|'+(img?1:0);if(!built||built.key!==key)build(Math.round(O.w),Math.round(O.h));
+ const rv=tl<3?sm(tl/3):tl>L-3?sm((L-tl)/3):1;
+ c.fillStyle='rgba(0,0,0,.55)';c.beginPath();c.ellipse(O.x+O.w/2,O.y+O.h+H*.06,O.w*.7,H*.04,0,0,7);c.fill();
+ sc.popBack.call(sc,c,box,t,tl,rv,{W,H});
+ const cs=[[O.x,O.y],[O.x+O.w,O.y],[O.x+O.w,O.y+O.h],[O.x,O.y+O.h]],bs=[[B.x,B.y],[B.x+B.w,B.y],[B.x+B.w,B.y+B.h],[B.x,B.y+B.h]],sh=['#1c1916','#2a2621','#3b352d','#24201c'];
+ for(let i=0;i<4;i++){const j=(i+1)%4;poly(c,[cs[i],cs[j],bs[j],bs[i]]);c.fillStyle=sh[i];c.fill();c.strokeStyle='rgba(226,214,184,.08)';c.lineWidth=1;for(let q=1;q<6;q++){const f=q/6;c.beginPath();c.moveTo(lerp(cs[i][0],bs[i][0],f),lerp(cs[i][1],bs[i][1],f));c.lineTo(lerp(cs[j][0],bs[j][0],f),lerp(cs[j][1],bs[j][1],f));c.stroke()}}
+ c.save();c.beginPath();const cx=B.x+B.w/2,cy=B.y+B.h/2,rr=Math.hypot(B.w,B.h)*.56*rv;for(let i=0;i<=48;i++){const an=i/48*6.283,q=rr*(.82+.36*fbm(Math.cos(an)*2+5,Math.sin(an)*2+t*.3));i?c.lineTo(cx+Math.cos(an)*q,cy+Math.sin(an)*q):c.moveTo(cx+Math.cos(an)*q,cy+Math.sin(an)*q)}c.clip();
+ painting(c,B,t,tl,{ana:true});c.restore();
+ c.strokeStyle='rgba(236,229,212,.85)';c.lineWidth=Math.max(2,W*.003);c.strokeRect(O.x,O.y,O.w,O.h);c.strokeStyle='rgba(236,229,212,.25)';c.lineWidth=1;for(let i=0;i<4;i++){c.beginPath();c.moveTo(cs[i][0],cs[i][1]);c.lineTo(bs[i][0],bs[i][1]);c.stroke()}
+ sc.pop.call(sc,c,box,t,tl,rv,{W,H})}
+const lab=document.getElementById('label'),cuesEl=document.getElementById('cues');let cueBars=[];
+function ui(){const w=WORKS[cur];lab.innerHTML=`<b>${w.name} ${w.han}</b>정선 · ${w.year} · ${w.own}<br>${ana?'LED 3D 아나몰픽 — 시점: 코너 정면 스윗스팟':'살아 있는 디지털 액자'}`;
+ const cs=ana?w.cuesA:w.cuesF,L=ana?w.LA:w.LF;cuesEl.innerHTML=cs.map((q,i)=>`<div class="cue"><i></i><span>${q[0]}s</span>${q[1]}</div>`).join('');cueBars=[...cuesEl.children].map((el,i)=>({el,a:cs[i][0],b:i+1<cs.length?cs[i+1][0]:L}));
+ document.querySelectorAll('#tabs button').forEach((b,i)=>b.setAttribute('aria-pressed',i===cur));document.getElementById('mFrame').setAttribute('aria-pressed',!ana);document.getElementById('mAna').setAttribute('aria-pressed',ana);
+ try{localStorage.setItem('js4',JSON.stringify({cur,ana}))}catch(e){}}
+document.getElementById('tabs').innerHTML=WORKS.map((w,i)=>`<button data-i="${i}">${w.name}</button>`).join('');
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;img=null;built=null;t0=performance.now()/1000;ui()});
+document.getElementById('mFrame').onclick=()=>{ana=false;built=null;t0=performance.now()/1000;ui()};
+document.getElementById('mAna').onclick=()=>{ana=true;built=null;t0=performance.now()/1000;ui()};
+document.getElementById('fs').onclick=()=>{try{(document.fullscreenElement?document.exitFullscreen():fig.requestFullscreen()).catch(()=>{})}catch(e){}};
+document.getElementById('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{img=im;built=null};im.src=URL.createObjectURL(f)};
+fig.addEventListener('pointermove',e=>{const r=fig.getBoundingClientRect();par.tx=cl((e.clientX-r.left)/r.width*2-1,-1,1);par.ty=cl((e.clientY-r.top)/r.height*2-1,-1,1);par.last=performance.now()/1000});
+document.addEventListener('keydown',e=>{if(e.target.closest('input'))return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){cur=(cur+(e.key==='ArrowRight'?1:3))%4;img=null;built=null;t0=performance.now()/1000;ui()}});
+try{const s=JSON.parse(localStorage.getItem('js4')||'null');if(s){cur=s.cur|0;ana=!!s.ana}}catch(e){}
+const h=location.hash.slice(1),hi=WORKS.findIndex(w=>w.id===h);if(hi>=0)cur=hi;ui();
+function loop(now){const t=now/1000,dpr=Math.min(2,devicePixelRatio||1),W=Math.round(cv.clientWidth*dpr),H=Math.round(cv.clientHeight*dpr);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+ if(t-par.last>3&&!rm){par.tx=Math.sin(t*.25)*.6;par.ty=Math.sin(t*.17)*.3}if(rm&&t-par.last>3){par.tx=par.ty=0}par.x+=(par.tx-par.x)*.06;par.y+=(par.ty-par.y)*.06;
+ const w=WORKS[cur],L=ana?w.LA:w.LF,tl=(t-t0)%L;ctx.setTransform(1,0,0,1,0,0);
+ if(W>0&&H>0){ana?drawAna(ctx,W,H,t,tl,L):drawFrame(ctx,W,H,t,tl)}
+ for(const q of cueBars){const on=tl>=q.a&&tl<q.b;q.el.classList.toggle('on',on);q.el.firstChild.style.width=(on?(tl-q.a)/(q.b-q.a)*100:tl>=q.b?100:0)+'%'}
+ requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+document.getElementById('mapT').innerHTML=WORKS.map(w=>`<tr><td><b>${w.name}</b><br><span style="color:var(--mute)">${w.han}</span></td><td>${w.year}<br>${w.size[0]}×${w.size[1]} cm<br>${w.own}</td><td>${w.frame}<br><small style="color:var(--mute)">루프 ${w.LF}초</small></td><td>${w.ana}<br><small style="color:var(--mute)">루프 ${w.LA}초</small></td><td>${w.snd}</td></tr>`).join('');
+document.getElementById('ratioT').innerHTML=WORKS.map(w=>{const a=aspect(w),p=a>=1?fit(a,3840,2160):fit(a,2160,3840);return`<tr><td>${w.name}</td><td class="num">${w.size[0]} × ${w.size[1]}</td><td class="num">${a.toFixed(3)}</td><td class="num">${Math.round(p.w)} × ${Math.round(p.h)} (${a>=1?'가로':'세로'})</td></tr>`}).join('');
+}
+</script>
+</body>
+</html>
