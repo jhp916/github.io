@@ -31,7 +31,7 @@ button,.up{font:500 15px "Noto Sans KR",sans-serif;min-height:44px;padding:8px 1
 button[aria-pressed=true]{background:#ece5d4;color:#141210;border-color:#ece5d4}
 button:focus-visible,.up:focus-within{outline:2px solid var(--seal);outline-offset:2px}
 .modes button[aria-pressed=true]{background:var(--seal);border-color:var(--seal);color:#fff}
-.bar2{padding-top:0}.bar2 .lbl{font-size:13px;color:#a69e8c;margin-right:4px}
+.bar2{padding-top:0}.meter{width:60px;height:8px;border-radius:4px;background:#2e2a26;overflow:hidden;display:inline-block}.meter i{display:block;height:100%;width:0;background:var(--seal)}.bar2 .lbl{font-size:13px;color:#a69e8c;margin-right:4px}
 input[type=range]{accent-color:var(--seal);width:120px;min-height:44px}
 .up{display:inline-flex;align-items:center}.up input{position:absolute;opacity:0;width:1px}
 .fig{position:relative;height:clamp(440px,68vh,760px);max-width:1600px;margin:0 auto;touch-action:pan-y}
@@ -80,7 +80,7 @@ ol.steps p{margin:2px 0 0;color:var(--mute);font-size:15px}
  </div>
  <div class="bar bar2">
   <div class="modes" role="group" aria-label="효과 강도" id="fxg"><span class="lbl">효과 강도</span><button data-f="0">은은</button><button data-f="1">표준</button><button data-f="2" aria-pressed="true">극대화</button></div>
-  <div class="modes" role="group" aria-label="소리"><button id="snd" aria-pressed="false">소리 켜기</button><label class="lbl" for="vol">볼륨</label><input type="range" id="vol" min="0" max="100" value="70"></div>
+  <div class="modes" role="group" aria-label="소리"><button id="snd" aria-pressed="false">소리 켜기</button><label class="lbl" for="vol">볼륨</label><input type="range" id="vol" min="0" max="100" value="80"><span class="meter" aria-hidden="true"><i id="meter"></i></span><span class="lbl" id="sndMsg" role="status"></span></div>
  </div>
  <div class="fig" id="fig"><canvas id="cv"></canvas><div class="label" id="label"></div></div>
  <div class="cues" id="cues"></div>
@@ -314,7 +314,7 @@ const EV={inwang:{a:[[.3,'thunder'],[2.6,'thunder'],[4,'whoosh'],[9,'whoosh'],[1
 const AU={on:false};
 function auInit(){if(AU.A)return;const A=new(window.AudioContext||window.webkitAudioContext)(),sr=A.sampleRate;
  const nb=type=>{const n=sr*4,b=A.createBuffer(2,n,sr);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let l=0,b0=0,b1=0,b2=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;if(type==0)d[i]=w;else if(type==1){b0=.99765*b0+w*.099;b1=.963*b1+w*.2965;b2=.57*b2+w*1.0526;d[i]=(b0+b1+b2+w*.1848)*.2}else{l=(l+.02*w)/1.02;d[i]=l*3.5}}}return b};
- const out=A.createGain();out.gain.value=0;const comp=A.createDynamicsCompressor();comp.threshold.value=-18;out.connect(comp);comp.connect(A.destination);
+ const out=A.createGain();out.gain.value=0;const comp=A.createDynamicsCompressor();comp.threshold.value=-18;out.connect(comp);comp.connect(A.destination);const an=A.createAnalyser();an.fftSize=512;comp.connect(an);AU.an=an;AU.buf=new Float32Array(512);
  const conv=A.createConvolver(),ir=A.createBuffer(2,sr*3,sr);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.5)}conv.buffer=ir;const wet=A.createGain();wet.gain.value=.3;conv.connect(wet);wet.connect(out);
  const bq=(t,f,q=.7)=>{const b=A.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;return b};
  const chain=(src,fs,g)=>{let n=src;for(const f of fs){n.connect(f);n=f}n.connect(g);g.connect(out);g.connect(conv)};
@@ -429,10 +429,22 @@ function loop(now){const t=now/1000,dpr=Math.min(2,devicePixelRatio||1),W=Math.r
  const evs=[...(ana?EV[w.id].a:EV[w.id].f),...(ana?[[.05,'reveal'],[L-3,'end']]:[])];if(tl<lastTl)lastTl=-1;for(const[x,n]of evs)if(lastTl<x&&tl>=x)fire(n);lastTl=tl;
  auUpdate(w.id,ana,tl,t,DT);
  for(const q of cueBars){const on=tl>=q.a&&tl<q.b;q.el.classList.toggle('on',on);q.el.firstChild.style.width=(on?(tl-q.a)/(q.b-q.a)*100:tl>=q.b?100:0)+'%'}
+ if(AU.an&&AU.on){AU.an.getFloatTimeDomainData(AU.buf);let r=0;for(const v of AU.buf)r+=v*v;r=Math.sqrt(r/AU.buf.length);meterEl.style.width=Math.min(100,r*400)+'%'}else meterEl.style.width='0%';
  requestAnimationFrame(loop)}
 const sndB=document.getElementById('snd'),vol=document.getElementById('vol');
-sndB.onclick=()=>{try{auInit();AU.on=!AU.on;if(AU.on)AU.A.resume();AU.out.gain.setTargetAtTime(AU.on?vol.value/100:0,AU.A.currentTime,.3);sndB.setAttribute('aria-pressed',AU.on);sndB.textContent=AU.on?'소리 끄기':'소리 켜기'}catch(e){sndB.textContent='소리 사용 불가'}};
-vol.oninput=()=>{if(AU.A&&AU.on)AU.out.gain.setTargetAtTime(vol.value/100,AU.A.currentTime,.1)};
+const meterEl=document.getElementById('meter'),msg=document.getElementById('sndMsg');let unlockEl=null;
+function silentWav(){const n=8000,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+function unlock(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ try{if(!unlockEl){unlockEl=document.createElement('audio');unlockEl.src=silentWav();unlockEl.loop=true;unlockEl.setAttribute('playsinline','');}unlockEl.play().catch(()=>{})}catch(e){}}
+const gainNow=()=>vol.value/100*1.6;
+sndB.onclick=async()=>{try{unlock();auInit();const turnOn=!AU.on||AU.A.state!=='running';AU.on=turnOn;
+ if(turnOn){await AU.A.resume().catch(()=>{});const s0=AU.A.createBufferSource();s0.buffer=AU.A.createBuffer(1,1,22050);s0.connect(AU.A.destination);s0.start();}
+ AU.out.gain.cancelScheduledValues(AU.A.currentTime);AU.out.gain.setTargetAtTime(turnOn?gainNow():0,AU.A.currentTime,.15);
+ if(turnOn)setTimeout(()=>SND.chime(),150);
+ sndB.setAttribute('aria-pressed',turnOn);sndB.textContent=turnOn?'소리 끄기':'소리 켜기';
+ msg.textContent=turnOn?(AU.A.state==='running'?'재생 중 — 막대가 움직이는데 안 들리면 기기 무음·음량을 확인하세요':'브라우저가 소리를 막았습니다 — 버튼을 한 번 더 눌러 주세요'):''}
+ catch(e){msg.textContent='이 화면에서는 소리를 재생할 수 없습니다 — 브라우저에서 직접 열어 주세요'}};
+vol.oninput=()=>{if(AU.A&&AU.on)AU.out.gain.setTargetAtTime(gainNow(),AU.A.currentTime,.1)};
 document.getElementById('fxg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;FX=+b.dataset.f;document.querySelectorAll('#fxg button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 requestAnimationFrame(loop);
 
