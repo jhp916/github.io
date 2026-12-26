@@ -2,7 +2,8 @@
 // 저장소 루트의 정적 HTML에 인라인 스크립트 해시 기반 <meta> CSP를 넣는다. --check: 확인만
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { isMain } from '../js/src/main.mjs';
 
 const META = /<meta http-equiv="Content-Security-Policy" content="[^"]*">/;
 export function applyCsp(html) {
@@ -14,7 +15,7 @@ export function applyCsp(html) {
   return html.replace(META, () => `<meta http-equiv="Content-Security-Policy" content="${csp}">`);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   const root = fileURLToPath(new URL('../../', import.meta.url)), check = process.argv.includes('--check');
   let stale = 0;
   for (const f of readdirSync(root).filter((x) => /\.html?$/i.test(x))) {

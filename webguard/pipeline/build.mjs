@@ -3,7 +3,8 @@
 // --check: 산출물이 원본 Markdown과 다르면 실패(CI용)
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { isMain } from '../js/src/main.mjs';
 import { matchRules } from '../js/src/waf.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
@@ -110,7 +111,7 @@ export function build(root = ROOT) {
   };
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   try {
     const out = build();
     const stale = Object.entries(out).filter(([f, c]) => !existsSync(ROOT + f) || readFileSync(ROOT + f, 'utf8') !== c).map(([f]) => f);

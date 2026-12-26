@@ -34,6 +34,17 @@ WEBGUARD_UPSTREAM=http://127.0.0.1:9000 \
 node gateway/server.mjs
 ```
 
+Windows PowerShell에서는 환경 변수를 이렇게 지정한다.
+
+```powershell
+$env:WEBGUARD_SECRET = node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+$env:WEBGUARD_ORIGINS = "https://example.com"
+$env:WEBGUARD_UPSTREAM = "http://127.0.0.1:9000"
+node gateway/server.mjs
+```
+
+PHP가 없으면 `npm test`는 PHP 검사만 건너뛰고 그 사실을 표시한다. PHP까지 검사하려면 `php.ini`에서 `mbstring`, `curl`, `pdo_sqlite`를 켠다.
+
 라이브러리 사용 예: [Node](examples/node/server.mjs) · [PHP](examples/php/index.php)
 
 ## 막지 못하는 것

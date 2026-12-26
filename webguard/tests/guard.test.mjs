@@ -6,6 +6,7 @@ import http from 'node:http';
 import net from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import * as wg from '../js/src/index.mjs';
 import { clientIp, ipKey, isBlockedIp } from '../js/src/ip.mjs';
 import { normalize } from '../js/src/waf.mjs';
@@ -14,13 +15,24 @@ import { createGateway } from '../gateway/server.mjs';
 import { build, parsePolicy } from '../pipeline/build.mjs';
 import { scan, scanText, toMarkdown } from '../pipeline/scan.mjs';
 
-const ROOT = new URL('../', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('../', import.meta.url)).replaceAll('\\', '/');
 const V = JSON.parse(readFileSync(new URL('vectors.json', import.meta.url), 'utf8'));
 const policy = wg.loadPolicy(), cfg = (id) => policy.guards[id].config;
 const secret = 'x'.repeat(32), T0 = 1_800_000_000;
 const make = (o = {}) => wg.createGuard({ policy, secret, origins: ['https://example.com'], clock: () => T0, ...o });
 const verdict = (d) => (d.action === 'allow' ? 'allow' : `${d.guard}:${d.reason}`);
-const php = (code) => execFileSync('php', ['-r', `require '${ROOT}php/autoload.php'; ${code}`], { encoding: 'utf8' });
+// 코드를 표준 입력으로 넘겨 운영체제별 따옴표·문자 인코딩 차이를 피한다
+const php = (code) => execFileSync('php', [], { input: `<?php require '${ROOT}php/autoload.php'; ${code}`, encoding: 'utf8' });
+const EXT = ['mbstring', 'curl', 'pdo_sqlite'];
+const probe = spawnSync('php', [], { input: `<?php echo PHP_VERSION_ID >= 80200 ? implode(',', array_diff(['${EXT.join("','")}'], get_loaded_extensions())) : 'PHP 8.2+';`, encoding: 'utf8' });
+const noPhp = probe.error ? 'PHP가 설치되어 있지 않음' : probe.stdout.trim() ? `PHP에 필요한 항목 없음: ${probe.stdout.trim()}` : false;
+// CI에서는 PHP 검사를 조용히 건너뛰지 않는다
+if (noPhp && process.env.WEBGUARD_REQUIRE_PHP) throw new Error(noPhp);
+const needsPhp = { skip: noPhp };
+test('PHP 가드 전체 검사', needsPhp, () => {
+  const r = spawnSync('php', [`${ROOT}tests/run.php`], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stdout + r.stderr); assert.match(r.stdout, /^PHP: \d+개 통과/m);
+});
 
 for (const c of V.requests) test(`벡터: ${c.name}`, async () => {
   const g = make({ modes: { G05: 'enforce' } });
@@ -29,7 +41,7 @@ for (const c of V.requests) test(`벡터: ${c.name}`, async () => {
   assert.equal(verdict(d), c.expect);
 });
 
-test('정규화 결과가 PHP와 같다', () => {
+test('정규화 결과가 PHP와 같다', needsPhp, () => {
   const out = JSON.parse(php(`$v=json_decode(file_get_contents('${ROOT}tests/vectors.json'),true)['normalize']; echo json_encode(array_map(fn($s)=>str_replace('?','\u{fffd}',WebGuard\\Waf::normalize($s)),$v));`));
   assert.deepEqual(V.normalize.map(normalize), out);
 });
@@ -87,7 +99,7 @@ test('잘못된 설정은 시작할 때 실패한다', () => {
   assert.throws(() => make({ secret: 'short' })); assert.throws(() => make({ origins: [] })); assert.throws(() => make({ modes: { G05: 'on' } }));
 });
 
-test('CSRF 토큰: 세션·만료·언어 간 호환', () => {
+test('CSRF 토큰: 세션·만료·언어 간 호환', needsPhp, () => {
   const k = deriveKey(secret, 'csrf'), tok = issueCsrf(k, 's1', 60, T0);
   assert.ok(verifyCsrf(k, 's1', tok, T0)); assert.ok(!verifyCsrf(k, 's2', tok, T0)); assert.ok(!verifyCsrf(k, 's1', tok, T0 + 61));
   assert.ok(!verifyCsrf(k, 's1', tok.slice(0, -2) + 'AA', T0)); assert.ok(!verifyCsrf(k, 's1', [tok], T0));
@@ -119,10 +131,11 @@ test('업로드', () => {
   assert.equal(f('a.png', Buffer.from('<?php echo 1;    ')).reason, 'magic'); assert.equal(f('a.png', png, 1e9).reason, 'size');
 });
 test('경로 격리(심볼릭 링크 포함)', () => {
-  const d = mkdtempSync(join(tmpdir(), 'wg-')); mkdirSync(join(d, 'base')); symlinkSync('/etc', join(d, 'base', 'link')); writeFileSync(join(d, 'base', 'ok.txt'), '');
+  const d = mkdtempSync(join(tmpdir(), 'wg-')); mkdirSync(join(d, 'base')); mkdirSync(join(d, 'outside')); symlinkSync(join(d, 'outside'), join(d, 'base', 'link'), 'junction'); writeFileSync(join(d, 'base', 'ok.txt'), '');
   const b = join(d, 'base');
-  assert.ok(wg.safeJoin(b, 'ok.txt').endsWith('/base/ok.txt')); assert.ok(wg.safeJoin(b, 'new/dir/f.txt'));
+  assert.ok(wg.safeJoin(b, 'ok.txt').endsWith(join('base', 'ok.txt'))); assert.ok(wg.safeJoin(b, 'new/dir/f.txt'));
   for (const bad of ['../x', '/etc/passwd', 'a/../../x', 'link/passwd', 'a\\..\\x', 'a\0b', '', 'C:x']) assert.throws(() => wg.safeJoin(b, bad), undefined, bad);
+  if (process.platform === 'win32') for (const bad of ['.. /x', 'nul', 'a/CON.txt', 'x.']) assert.throws(() => wg.safeJoin(b, bad), undefined, bad);
 });
 test('SSRF: 내부 주소와 변형 표기 차단, 공인 주소 고정', async () => {
   const c = cfg('G10'), r = (u, ips = ['8.8.8.8']) => wg.resolvePublic(c, u, async () => ips.map((address) => ({ address, family: 4 })));
@@ -135,8 +148,8 @@ test('비밀번호와 쿠키', async () => {
   await assert.rejects(wg.hashPassword(c, 'short'));
   assert.match(wg.sessionCookie(c, wg.newSessionId()), /^__Host-sid=.*Secure; HttpOnly; SameSite=Lax/);
 });
-test('감사 로그: 변조 탐지, 비밀값 가림, PHP와 이어 쓰기', () => {
-  const file = join(mkdtempSync(join(tmpdir(), 'wg-')), 'a.log');
+test('감사 로그: 변조 탐지, 비밀값 가림, PHP와 이어 쓰기', needsPhp, () => {
+  const file = join(mkdtempSync(join(tmpdir(), 'wg-')), 'a.log').replaceAll('\\', '/');
   wg.createAudit(cfg('G12'), { file, secret })({ action: 'deny', reason: 'a\nb', user: { password: 'p@ss' } });
   php(`(new WebGuard\\Audit(WebGuard\\Policy::load()['guards']['G12']['config'],'${file}','${secret}'))(['action'=>'한글','csrfToken'=>'zzz']);`);
   wg.createAudit(cfg('G12'), { file, secret })({ action: 'third' });
@@ -160,9 +173,9 @@ test('스캐너: 언어별 탐지, 예외 처리에는 사유가 필요하다', 
   assert.deepEqual(rules('pickle.loads(b)', 'py'), ['py-deserialize']);
   assert.deepEqual(rules('eval(x); // webguard-ignore js-eval', 'js'), ['js-eval']);
   assert.deepEqual(rules('eval(x); // webguard-ignore js-eval -- 빌드 전용', 'js'), []);
-  const d = mkdtempSync(join(tmpdir(), 'wg-')); writeFileSync(join(d, 'a|b.c'), 'gets(b);');
-  const r = scan(d); assert.ok(toMarkdown(r, true).includes('메모리 오염')); assert.ok(toMarkdown(r, true).includes('a\\|b.c:1'));
-  assert.equal(spawnSync('node', [`${ROOT}pipeline/scan.mjs`, d, '--out', join(d, 'reports')]).status, 1);
+  const d = mkdtempSync(join(tmpdir(), 'wg-')); writeFileSync(join(d, 'b.c'), 'gets(b);');
+  const r = scan(d); assert.ok(toMarkdown(r, true).includes('메모리 오염')); r.findings[0].file = 'a|b.c'; assert.ok(toMarkdown(r, true).includes('a\\|b.c:1'));
+  assert.equal(spawnSync(process.execPath, [`${ROOT}pipeline/scan.mjs`, d, '--out', join(d, 'reports')]).status, 1);
 });
 
 const freePort = () => new Promise((ok) => { const s = net.createServer().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => ok(port)); }); });
@@ -187,8 +200,8 @@ async function e2e(t, cmd, args, env, port) {
   assert.equal((await send(port, { path: '/.env' })).status, 404); await send(port, { path: '/.git/HEAD' });
   assert.equal((await send(port)).status, 403, '격리됨');
 }
-test('E2E: Node 서버', async (t) => e2e(t, 'node', [`${ROOT}examples/node/server.mjs`], {}, await freePort()));
-test('E2E: PHP 서버', async (t) => { const port = await freePort(); await e2e(t, 'php', ['-S', `127.0.0.1:${port}`, `${ROOT}examples/php/index.php`], { WEBGUARD_DB: join(mkdtempSync(join(tmpdir(), 'wg-')), 'r.sqlite') }, port); });
+test('E2E: Node 서버', async (t) => e2e(t, process.execPath, [`${ROOT}examples/node/server.mjs`], {}, await freePort()));
+test('E2E: PHP 서버', needsPhp, async (t) => { const port = await freePort(); await e2e(t, 'php', ['-S', `127.0.0.1:${port}`, `${ROOT}examples/php/index.php`], { WEBGUARD_DB: join(mkdtempSync(join(tmpdir(), 'wg-')), 'r.sqlite') }, port); });
 
 test('E2E: 게이트웨이가 임의 언어 백엔드를 보호한다', async (t) => {
   const seen = [];

@@ -3,7 +3,7 @@
 // 예외: 같은 줄 또는 바로 윗줄에  webguard-ignore <규칙ID> -- <사유>
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, statSync } from 'node:fs';
 import { join, relative, extname, basename, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { isMain } from '../js/src/main.mjs';
 
 const SKIP = new Set(['.git', 'node_modules', 'vendor', 'reports', 'dist']);
 const MAX_FILE = 2 * 1024 * 1024;
@@ -87,7 +87,7 @@ export function toSarif({ findings }) {
       locations: [{ physicalLocation: { artifactLocation: { uri: encodeURI(f.file) }, region: { startLine: f.line } } }] })) }] };
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   const a = process.argv.slice(2);
   const opt = (k, d) => { const i = a.indexOf(k); return i < 0 ? d : a.splice(i, 2)[1]; };
   const outDir = opt('--out', 'reports'), failOn = opt('--fail-on', 'high');

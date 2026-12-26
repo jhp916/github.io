@@ -80,7 +80,15 @@ check('식별자 거부', throws(fn() => Db::ident('id;--', ['id'])));
 
 $dir = sys_get_temp_dir() . '/wg' . bin2hex(random_bytes(6));
 mkdir($dir);
-symlink('/etc', "$dir/link");
+$outside = "$dir-outside";
+mkdir($outside);
+if (PHP_OS_FAMILY === 'Windows') { // 정션은 관리자 권한 없이 만들 수 있다
+    exec('mklink /J ' . escapeshellarg("$dir\\link") . ' ' . escapeshellarg($outside));
+} else {
+    symlink($outside, "$dir/link");
+}
+check('링크 준비', realpath("$dir/link") === realpath($outside));
+foreach (PHP_OS_FAMILY === 'Windows' ? ['.. /x', 'nul', 'a/CON.txt', 'x.'] : [] as $x) check('safeJoin Windows 이름 거부', throws(fn() => Files::safeJoin($dir, $x)), $x);
 foreach (['../x', '/etc/passwd', 'link/passwd', "a\0b", 'a\\b', ''] as $x) check('safeJoin 거부', throws(fn() => Files::safeJoin($dir, $x)), $x);
 check('safeJoin 허용', Files::safeJoin($dir, 'new/a.txt') === realpath($dir) . '/new/a.txt');
 file_put_contents("$dir/f", hex2bin('89504e470d0a1a0a00'));
