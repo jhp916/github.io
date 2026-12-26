@@ -1,5 +1,5 @@
 {
-  "sourceHash": "c9ea7db99cc1d0401f2bac5a0a942284dbec632f6d78d7d50b9426df85e3f26d",
+  "sourceHash": "88be26644de12288b5557acb0918a356d8a63b8a067aab3a0bb6ba7c5705aa31",
   "rules": [
     {
       "id": "js-eval",
@@ -176,7 +176,7 @@
     {
       "id": "php-sql-concat",
       "severity": "high",
-      "pattern": "(?:->\\s*(?:query|exec|prepare)|\\bmysqli_(?:multi_)?query)\\s*\\([^;]*(?:\\b(?:select|insert|update|delete|where)\\b)[^;]*(?:['\"]\\s*\\.\\s*\\$|\\{?\\$\\w+)",
+      "pattern": "(?:->\\s*(?:query|exec|prepare)|\\bmysqli_(?:multi_)?query)\\s*\\([^;\"']*(?:\"[^\"]*\\b(?:select|insert|update|delete|where)\\b[^\"]*\\$\\w|\"[^\"]*\\{?\\$\\w[^\"]*\\b(?:select|insert|update|delete|where)\\b|([\"'])(?:(?!\\1).)*\\b(?:select|insert|update|delete|where)\\b(?:(?!\\1).)*\\1\\s*\\.\\s*(?![\"']))",
       "message": "SQL에 변수를 이어 붙입니다.",
       "fix": "Db::run($sql, $params)로 바인딩하세요.",
       "ext": [
