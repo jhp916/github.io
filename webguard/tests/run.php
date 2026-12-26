@@ -83,11 +83,11 @@ mkdir($dir);
 $outside = "$dir-outside";
 mkdir($outside);
 if (PHP_OS_FAMILY === 'Windows') { // 정션은 관리자 권한 없이 만들 수 있다
-    exec('mklink /J ' . escapeshellarg("$dir\\link") . ' ' . escapeshellarg($outside));
+    exec('mklink /J ' . escapeshellarg(realpath($dir) . '\\link') . ' ' . escapeshellarg(realpath($outside)) . ' 2>&1', $out);
 } else {
     symlink($outside, "$dir/link");
 }
-check('링크 준비', realpath("$dir/link") === realpath($outside));
+check('링크 준비', realpath("$dir/link") === realpath($outside), implode(' ', $out ?? []));
 foreach (PHP_OS_FAMILY === 'Windows' ? ['.. /x', 'nul', 'a/CON.txt', 'x.'] : [] as $x) check('safeJoin Windows 이름 거부', throws(fn() => Files::safeJoin($dir, $x)), $x);
 foreach (['../x', '/etc/passwd', 'link/passwd', "a\0b", 'a\\b', ''] as $x) check('safeJoin 거부', throws(fn() => Files::safeJoin($dir, $x)), $x);
 check('safeJoin 허용', Files::safeJoin($dir, 'new/a.txt') === realpath($dir) . '/new/a.txt');
