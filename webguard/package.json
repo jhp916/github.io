@@ -10,6 +10,8 @@
     "check": "node pipeline/build.mjs --check",
     "test": "node --test --test-reporter=spec tests/*.test.mjs && php tests/run.php",
     "scan": "node pipeline/scan.mjs ..",
-    "pipeline": "npm run check && npm test && npm run scan"
+    "site": "node pipeline/site-csp.mjs",
+    "site:check": "node pipeline/site-csp.mjs --check",
+    "pipeline": "npm run check && npm run site:check && npm test && npm run scan"
   }
 }

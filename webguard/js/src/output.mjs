@@ -17,3 +17,10 @@ export function safeUrl(v, schemes = ['http', 'https', 'mailto']) {
   const m = /^([a-z][a-z0-9+.-]*):/i.exec(s);
   return m && schemes.includes(m[1].toLowerCase()) ? s : '#';
 }
+
+/** CSV 셀 하나. 스프레드시트가 수식으로 실행하지 않게 문자열로 만든다(숫자는 그대로). */
+export function csvCell(v) {
+  let s = String(v ?? '');
+  if (/^[\s]*[=+\-@]|^[\t\r\n]/.test(s) && !/^-?\d+(?:\.\d+)?$/.test(s)) s = `'${s}`;
+  return `"${s.replaceAll('"', '""')}"`;
+}

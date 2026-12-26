@@ -46,6 +46,17 @@ mode: monitor
 eval(x); // webguard-ignore js-eval -- 빌드 시점에만 실행, 외부 입력 없음
 ```
 
+## 정적 페이지의 CSP
+
+GitHub Pages는 응답 헤더를 설정할 수 없어 `<meta>` CSP를 쓴다. 인라인 스크립트는 해시가 맞아야만 실행되므로, **HTML의 `<script>`를 고치면 해시도 갱신해야 한다.** 갱신하지 않으면 스크립트가 멈춘다(CI가 잡는다).
+
+```bash
+npm run site        # 해시 갱신
+npm run site:check  # 확인만
+```
+
+`<meta>`로는 `frame-ancestors`(클릭재킹 방어)를 적용할 수 없다. 필요하면 헤더를 지원하는 CDN을 앞에 둔다.
+
 ## 운영 도입 순서
 
 1. **파악**: 대상 프로젝트를 스캔해 공격 표면과 high 항목을 정리한다.

@@ -4,6 +4,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-S3fd5zgMJGwDea9886oiPyAIrJT2M8ExhGmSNf3mygg='; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>foton VR 중학교 1학년 – 주제/챕터 탐색</title>
 <style>
@@ -182,8 +184,14 @@ let selectedSubject = "";
 let query = "";
 
 // Utils
+const HTML_ESC = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
+function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g, c=>HTML_ESC[c]); }
+const IMAGE_TYPES = ['image/png','image/jpeg','image/gif','image/webp'];
+const MAX_IMAGE_BYTES = 5*1024*1024;
+// 저장소 값도 신뢰하지 않는다: 허용한 형식의 base64 이미지만 통과
+function safeImage(v){ return typeof v==='string' && /^data:image\/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+\/]+={0,2}$/.test(v) ? v : ''; }
 function keyOf(r){ return [r['STD'], r['주제번호'], r['챕터번호'], r['주제이름'], r['챕터이름']].join('::'); }
-function loadImages(){ try{ return JSON.parse(localStorage.getItem('foton_m1_images_v1')) || {}; } catch(e){ return {}; } }
+function loadImages(){ try{ return Object.assign(Object.create(null), JSON.parse(localStorage.getItem('foton_m1_images_v1'))); } catch(e){ return {}; } }
 function saveImages(){ localStorage.setItem('foton_m1_images_v1', JSON.stringify(imagesMap)); }
 
 // Grouped subjects by name
@@ -239,8 +247,9 @@ function renderSubjects(){
   subjects().forEach(s=>{
     const btn = document.createElement('button');
     btn.className = 'pill-item' + (selectedSubject===s.name?' active':'');
-    const nos = '';
-    btn.innerHTML = '<div>'+s.name+'</div>' + (nos?'<span class="pill-sub">'+nos+'</span>':'');
+    const label = document.createElement('div');
+    label.textContent = s.name;
+    btn.appendChild(label);
     btn.onclick = ()=>{ selectedSubject=s.name; renderAll(); };
     subjectList.appendChild(btn);
   });
@@ -260,14 +269,14 @@ function renderChapters(){
     const body = document.createElement('div');
     body.className='row';
     body.innerHTML = ''
-      + '<div class="thumb">'+ (imagesMap[ch.key] ? '<img src="'+imagesMap[ch.key]+'"/>' : '🖼️') + '</div>'
+      + '<div class="thumb">'+ (safeImage(imagesMap[ch.key]) ? '<img src="'+safeImage(imagesMap[ch.key])+'"/>' : '🖼️') + '</div>'
       + '<div style="flex:1;min-width:0;">'
-      +   '<div style="font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="'+ch.chapName+'">'+ch.chapName+'</div>'
-      +   '<div class="meta" title="'+ch.subjName+'">'+ch.subjName+'</div>'
+      +   '<div style="font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="'+esc(ch.chapName)+'">'+esc(ch.chapName)+'</div>'
+      +   '<div class="meta" title="'+esc(ch.subjName)+'">'+esc(ch.subjName)+'</div>'
       +   '<div class="nums">'
-      +     '<span class="tag">STD '+(ch.std||'-')+'</span>'
-      +     '<span class="tag">주제번호 '+(ch.subjNo||'-')+'</span>'
-      +     '<span class="tag">챕터번호 '+(ch.chapNo||'-')+'</span>'
+      +     '<span class="tag">STD '+esc(ch.std||'-')+'</span>'
+      +     '<span class="tag">주제번호 '+esc(ch.subjNo||'-')+'</span>'
+      +     '<span class="tag">챕터번호 '+esc(ch.chapNo||'-')+'</span>'
       +   '</div>'
       + '</div>';
     card.appendChild(body);
@@ -278,17 +287,19 @@ function renderChapters(){
     const openBtn = document.createElement('button');
     openBtn.className='btn'; openBtn.textContent='상세 보기';
     const uploadLabel = document.createElement('label');
-    uploadLabel.className='btn ghost'; uploadLabel.innerHTML = '<input type="file" accept="image/*" style="display:none"/>이미지 추가';
+    uploadLabel.className='btn ghost'; uploadLabel.innerHTML = '<input type="file" accept="image/png,image/jpeg,image/gif,image/webp" style="display:none"/>이미지 추가';
     actions.appendChild(openBtn);
     actions.appendChild(uploadLabel);
     card.appendChild(actions);
 
     // 새창으로 큰 이미지 열기
-    openBtn.onclick = () => { const src = imagesMap[ch.key] || ''; openLightbox(src, ch.chapName); };
+    openBtn.onclick = () => { const src = safeImage(imagesMap[ch.key]); openLightbox(src, ch.chapName); };
     // Upload (per-card, not inside expand)
     const input = uploadLabel.querySelector('input');
     input.onchange = (e)=>{
       const f = e.target.files && e.target.files[0]; if(!f) return;
+      if(!IMAGE_TYPES.includes(f.type)){ showToast('PNG·JPG·GIF·WEBP 이미지만 추가할 수 있습니다'); return; }
+      if(f.size>MAX_IMAGE_BYTES){ showToast('이미지는 5MB 이하만 추가할 수 있습니다'); return; }
       const fr = new FileReader();
       fr.onload = ()=>{ imagesMap[ch.key]=fr.result; saveImages(); renderAll(); showToast('이미지 저장 완료');};
       fr.readAsDataURL(f);
@@ -301,50 +312,6 @@ function renderChapters(){
 function renderAll(){ renderSubjects(); renderChapters(); }
 document.getElementById('searchInput').addEventListener('input', (e)=>{ query = e.target.value; renderChapters(); });
 renderAll();
-
-// === 새창 이미지 뷰어 ===
-function openImageWin(src, title){
-  const w = window.open('', '_blank');
-  if (!w) { alert('팝업이 차단되었습니다. 브라우저에서 팝업을 허용해주세요.'); return; }
-  const safeTitle = (title || '이미지').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  const body = src 
-    ? '<img src="'+src+'" alt="'+safeTitle+'" />'
-    : '<div style="color:#fff;font:14px/1.6 system-ui, -apple-system, Segoe UI, Roboto, \'Noto Sans KR\', Arial, sans-serif;">이미지가 없습니다.</div>';
-  const doc = `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>${safeTitle}</title>
-<style>
-  html, body { height:100%; margin:0; background:#000; display:flex; align-items:center; justify-content:center; }
-  img { max-width:95vw; max-height:95vh; object-fit:contain; display:block; }
-
-/* === 라이트박스 === */
-.lightbox{position:fixed; inset:0; background:rgba(0,0,0,.88); display:none; align-items:center; justify-content:center; z-index:9999; padding:24px;}
-.lightbox.show{display:flex;}
-.lightbox img{max-width:95vw; max-height:95vh; object-fit:contain; display:block; background:#000; border-radius:12px; box-shadow:0 10px 40px rgba(0,0,0,.6);}
-.lightbox .close{position:absolute; top:16px; right:16px; background:#ffffff; color:#111827; border:1px solid #e5e7eb; border-radius:10px; padding:8px 12px; cursor:pointer; font-weight:700;}
-.lightbox .msg{color:#e5e7eb; font-size:14px;}
-
-
-/* 저장 토스트 */
-.toast{position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#111827; color:#fff; border:1px solid #374151; border-radius:12px; padding:10px 14px; box-shadow:0 10px 24px rgba(0,0,0,.3); opacity:0; pointer-events:none; transition:opacity .25s ease, transform .25s ease; z-index:10000;}
-.toast.show{opacity:1; transform:translateX(-50%) translateY(-6px);}
-
-</style>
-</head><body>${body}
-<div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="이미지 라이트박스">
-  <button class="close" id="lightboxClose">닫기</button>
-  <img id="lightboxImg" alt="chapter full"/>
-  <div id="lightboxMsg" class="msg" style="display:none;">이미지가 없습니다.</div>
-</div>
-
-<div id="toast" class="toast">이미지 저장 완료</div>
-</body></html>`;
-  w.document.open();
-  w.document.write(doc);
-  w.document.close();
-}
-
-
 
 // === Lightbox Logic (dynamic wiring) ===
 let __lb_last_focus = null;

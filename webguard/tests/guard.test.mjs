@@ -101,6 +101,11 @@ test('출력 인코딩', () => {
   for (const bad of ['javascript:alert(1)', 'java\nscript:x', '//evil.test', '/\\evil.test', 'data:text/html,x']) assert.equal(wg.safeUrl(bad), '#', bad);
   assert.equal(wg.safeUrl('/a?b=1'), '/a?b=1');
 });
+test('CSV 수식 무력화와 대량 할당 방어', () => {
+  for (const [i, w] of [['=1+1', `"'=1+1"`], [' @x', `"' @x"`], ['-5', '"-5"'], ['a"b', '"a""b"']]) assert.equal(wg.csvCell(i), w);
+  assert.deepEqual(wg.pickFields({ name: 'a', isAdmin: 1 }, ['name']), { name: 'a' });
+  assert.throws(() => wg.pickFields({ name: { $ne: 1 } }, ['name'])); assert.deepEqual(wg.pickFields(null, ['name']), {});
+});
 test('SQL 바인딩', () => {
   const q = wg.sql`SELECT * FROM u WHERE id = ${"1' OR 1=1"} ORDER BY ${wg.ident('name', ['name', 'id'])} LIMIT ${5}`;
   assert.equal(q.text, 'SELECT * FROM u WHERE id = $1 ORDER BY name LIMIT $2'); assert.equal(q.sql, 'SELECT * FROM u WHERE id = ? ORDER BY name LIMIT ?');

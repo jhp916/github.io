@@ -7,7 +7,8 @@
 1. [해킹의 기본 원리·방법·기술 스택·용어](docs/01-HACKING-BASICS.md) ← 처음이면 여기부터
 2. [기술 스펙과 기술 스택](docs/02-SPEC.md)
 3. [MD 파이프라인과 운영](docs/03-PIPELINE.md)
-4. 자동 생성: [위협 → 무력화 매트릭스](docs/THREATS.md) · [가드 목록](docs/GUARDS.md)
+4. [해킹 기법·용어 백과](docs/04-ATTACK-ENCYCLOPEDIA.md): 웹·네트워크·악성코드·클라우드·AI 등 14개 분야
+5. 자동 생성: [위협 → 무력화 매트릭스](docs/THREATS.md) · [가드 목록](docs/GUARDS.md)
 
 ## 어떤 방식으로 적용하나
 

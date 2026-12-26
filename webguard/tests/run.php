@@ -3,7 +3,7 @@
 declare(strict_types=1);
 require __DIR__ . '/../php/autoload.php';
 
-use WebGuard\{Db, Files, Guard, Ip, Out, Password, Policy, SafeHttp, SqliteStore, Store, Waf};
+use WebGuard\{Db, Files, Guard, Input, Ip, Out, Password, Policy, SafeHttp, SqliteStore, Store, Waf};
 
 $n = $failed = 0;
 function check(string $name, bool $ok, string $info = ''): void
@@ -68,6 +68,9 @@ check('CSRF 다른 세션', $g->evaluateBody($p, [], 's2')['action'] === 'deny')
 check('Out::html', Out::html('"\'<>&') === '&quot;&apos;&lt;&gt;&amp;');
 check('Out::json', !str_contains(Out::json('</script>'), '<'));
 foreach (['javascript:x', "java\nscript:x", '//evil.test', '/\\evil'] as $u) check('Out::url', Out::url($u) === '#', $u);
+foreach ([['=1+1', '"\'=1+1"'], [' @x', '"\' @x"'], ['-5', '"-5"'], ['a"b', '"a""b"']] as [$in, $w]) check('csvCell', Out::csvCell($in) === $w, $in);
+check('대량 할당', Input::pick(['name' => 'a', 'isAdmin' => 1], ['name']) === ['name' => 'a']);
+check('대량 할당 중첩 거부', throws(fn() => Input::pick(['name' => ['x']], ['name'])));
 $db = new Db(new PDO('sqlite::memory:'));
 $db->run('CREATE TABLE u (id INTEGER, name TEXT)');
 $db->run('INSERT INTO u VALUES (?, ?)', [1, 'kim']);
