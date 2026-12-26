@@ -1,0 +1,7 @@
+{
+  "name": "webguard/webguard",
+  "description": "WebGuard PHP 가드",
+  "type": "library",
+  "require": { "php": ">=8.2", "ext-mbstring": "*", "ext-pdo_sqlite": "*", "ext-curl": "*" },
+  "autoload": { "psr-4": { "WebGuard\\": "src/" } }
+}
