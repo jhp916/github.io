@@ -91,7 +91,7 @@ test('CSRF 토큰: 세션·만료·언어 간 호환', () => {
   const k = deriveKey(secret, 'csrf'), tok = issueCsrf(k, 's1', 60, T0);
   assert.ok(verifyCsrf(k, 's1', tok, T0)); assert.ok(!verifyCsrf(k, 's2', tok, T0)); assert.ok(!verifyCsrf(k, 's1', tok, T0 + 61));
   assert.ok(!verifyCsrf(k, 's1', tok.slice(0, -2) + 'AA', T0)); assert.ok(!verifyCsrf(k, 's1', [tok], T0));
-  assert.equal(php(`var_dump(WebGuard\\Tokens::verify(WebGuard\\Tokens::deriveKey('${secret}','csrf'),'s1','${tok}',${T0}));`).trim(), 'bool(true)');
+  assert.equal(php(`var_export(WebGuard\\Tokens::verify(WebGuard\\Tokens::deriveKey('${secret}','csrf'),'s1','${tok}',${T0}));`).trim(), 'true');
   const p = php(`echo WebGuard\\Tokens::issue(WebGuard\\Tokens::deriveKey('${secret}','csrf'),'s1',60,${T0});`);
   assert.ok(verifyCsrf(k, 's1', p, T0));
 });
