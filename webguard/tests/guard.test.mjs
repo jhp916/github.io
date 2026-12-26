@@ -214,3 +214,15 @@ test('E2E: 게이트웨이가 임의 언어 백엔드를 보호한다', async (t
   back.close(); back.closeAllConnections();
   assert.equal((await send(port, { headers: h })).status, 502);
 });
+
+test('E2E: 게이트웨이가 헤더를 천천히 보내는 연결을 제때 끊는다', async (t) => {
+  const gw = createGateway({ upstream: 'http://127.0.0.1:9', secret, origins: ['https://example.com'], headersTimeoutMs: 500 });
+  const port = await listen(gw); t.after(() => { gw.close(); gw.closeAllConnections(); });
+  const started = Date.now();
+  const reply = await new Promise((ok) => {
+    let b = ''; const c = net.connect(port, '127.0.0.1', () => c.write('GET / HTTP/1.1\r\nHost: example.com\r\nX-a: '));
+    const timer = setTimeout(() => c.destroy(), 5000);
+    c.on('data', (d) => (b += d)).on('error', () => {}).on('close', () => { clearTimeout(timer); ok(b); });
+  });
+  assert.match(reply, /^HTTP\/1\.1 408 /); assert.ok(Date.now() - started < 4000);
+});

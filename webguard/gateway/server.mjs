@@ -28,14 +28,14 @@ async function parseBody(raw, contentType, uploadCfg) {
   return out;
 }
 
-export function createGateway({ upstream, policy = loadPolicy(), modes = {}, onEvent = () => {}, upstreamTimeoutMs = 30_000, ...opts }) {
+export function createGateway({ upstream, policy = loadPolicy(), modes = {}, onEvent = () => {}, upstreamTimeoutMs = 30_000, headersTimeoutMs = 10_000, ...opts }) {
   const up = new URL(upstream);
   if (up.protocol !== 'http:') throw new Error('upstream은 내부망의 http:// 주소여야 합니다');
   // 백엔드가 nonce를 쓰도록 고쳐지기 전까지 CSP는 보고 전용으로 둔다
   const guard = createGuard({ policy, onEvent, ...opts, modes: { G01: 'monitor', ...modes } });
   const g3 = policy.guards.G03.config, before = guard.request();
 
-  const server = http.createServer((req, res) => before(req, res, async () => {
+  const server = http.createServer({ connectionsCheckingInterval: 1000 }, (req, res) => before(req, res, async () => {
     const ip = guard.clientIp(req);
     const reject = (status, reason) => {
       onEvent({ action: 'deny', guard: 'gateway', reason, ip, method: req.method, path: req.url.split('?')[0].slice(0, 256) });
@@ -74,7 +74,8 @@ export function createGateway({ upstream, policy = loadPolicy(), modes = {}, onE
     });
   }));
   // Slowloris 완화: 헤더·본문을 천천히 보내며 연결을 붙잡는 공격
-  server.headersTimeout = 10_000;
+  // (Node는 시간 초과를 30초마다 검사하므로 위에서 간격을 1초로 줄였다)
+  server.headersTimeout = headersTimeoutMs;
   server.requestTimeout = 30_000;
   server.maxHeadersCount = 100;
   return server;
