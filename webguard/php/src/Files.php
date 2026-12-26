@@ -46,12 +46,16 @@ final class Files
             || $user[0] === '/' || in_array('..', explode('/', $user), true)) {
             throw new \InvalidArgumentException('허용되지 않은 경로');
         }
+        // Windows는 이름 끝의 점·공백을 무시하고(".. " → ".."), CON·NUL 등을 장치로 연다
+        if (DIRECTORY_SEPARATOR === '\\' && preg_grep('/[. ]$|^(?:con|prn|aux|nul|com\d|lpt\d)(?:\.|$)/i', explode('/', $user))) {
+            throw new \InvalidArgumentException('허용되지 않은 경로');
+        }
         $p = $full = "$root/$user";
         while (!file_exists($p)) {
             $p = dirname($p);
         }
         $real = realpath($p);
-        if ($real === false || ($real !== $root && !str_starts_with($real, rtrim($root, '/') . '/'))) {
+        if ($real === false || ($real !== $root && !str_starts_with($real, rtrim($root, '/\\') . DIRECTORY_SEPARATOR))) {
             throw new \InvalidArgumentException('허용되지 않은 경로');
         }
         return $full;

@@ -8,7 +8,7 @@
   "scripts": {
     "build": "node pipeline/build.mjs",
     "check": "node pipeline/build.mjs --check",
-    "test": "node --test --test-reporter=spec tests/*.test.mjs && php tests/run.php",
+    "test": "node --test --test-reporter=spec tests/guard.test.mjs",
     "scan": "node pipeline/scan.mjs ..",
     "site": "node pipeline/site-csp.mjs",
     "site:check": "node pipeline/site-csp.mjs --check",

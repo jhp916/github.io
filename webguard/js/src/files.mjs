@@ -12,9 +12,13 @@ export function inspectUpload(cfg, { name, size, head }) {
   return { ok: true, mime: t.mime, storedName: `${randomBytes(16).toString('hex')}.${ext}` };
 }
 
+// Windows는 이름 끝의 점·공백을 무시하고(".. " → ".."), CON·NUL 등을 장치로 연다
+const WIN_BAD = /[. ]$|^(?:con|prn|aux|nul|com\d|lpt\d)(?:\.|$)/i;
+
 export function safeJoin(base, user, maxLength = 1024) {
   const fail = () => { throw new Error('허용되지 않은 경로'); };
   if (typeof user !== 'string' || !user || user.length > maxLength || /[\x00-\x1f\x7f\\:]/.test(user) || user.startsWith('/') || user.split('/').includes('..')) fail();
+  if (sep === '\\' && user.split('/').some((s) => WIN_BAD.test(s))) fail();
   const root = realpathSync(base), full = join(root, user);
   let p = full;
   while (!existsSync(p)) p = dirname(p);

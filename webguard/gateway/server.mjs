@@ -2,8 +2,8 @@
 // 언어 중립 게이트웨이: C·Java·Python·Go·PHP 등 어떤 HTTP 백엔드든 앞에 두고 보호한다.
 //   [인터넷] → TLS 종단(CDN/Nginx) → [이 게이트웨이] → [백엔드: 외부에서 직접 접근 불가해야 함]
 import http from 'node:http';
-import { pathToFileURL } from 'node:url';
 import { collectBody, createAudit, createGuard, inspectUpload, loadPolicy } from '../js/src/index.mjs';
+import { isMain } from '../js/src/main.mjs';
 
 const HOP = new Set(['connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization', 'proxy-connection', 'te', 'trailer', 'transfer-encoding', 'upgrade', 'expect']);
 const fail = (status, reason) => Object.assign(new Error(reason), { status });
@@ -81,7 +81,7 @@ export function createGateway({ upstream, policy = loadPolicy(), modes = {}, onE
   return server;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   const env = process.env, list = (s) => (s ?? '').split(',').map((x) => x.trim()).filter(Boolean);
   try {
     const secret = env.WEBGUARD_SECRET;

@@ -1,0 +1,2 @@
+# Windows에서도 LF를 유지한다: 정책 해시와 CSP 해시가 줄바꿈에 따라 달라지지 않게 한다
+* text=auto eol=lf
