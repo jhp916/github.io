@@ -1,0 +1,15 @@
+{
+  "name": "webguard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20.11" },
+  "exports": "./js/src/index.mjs",
+  "scripts": {
+    "build": "node pipeline/build.mjs",
+    "check": "node pipeline/build.mjs --check",
+    "test": "node --test --test-reporter=spec tests/*.test.mjs && php tests/run.php",
+    "scan": "node pipeline/scan.mjs ..",
+    "pipeline": "npm run check && npm test && npm run scan"
+  }
+}

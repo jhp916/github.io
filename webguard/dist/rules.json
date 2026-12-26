@@ -1,0 +1,1059 @@
+{
+  "sourceHash": "c9ea7db99cc1d0401f2bac5a0a942284dbec632f6d78d7d50b9426df85e3f26d",
+  "rules": [
+    {
+      "id": "js-eval",
+      "severity": "high",
+      "pattern": "(?<![\\w.$])eval\\s*\\(|\\bnew\\s+Function\\s*\\(",
+      "message": "문자열을 코드로 실행합니다.",
+      "fix": "JSON.parse 또는 명시적 분기로 바꾸세요.",
+      "ext": [
+        "js",
+        "mjs",
+        "cjs",
+        "ts",
+        "jsx",
+        "tsx",
+        "html",
+        "htm"
+      ]
+    },
+    {
+      "id": "js-inner-html",
+      "severity": "medium",
+      "pattern": "\\.(?:innerHTML|outerHTML)\\s*\\+?=(?!=)(?!\\s*(['\"])(?:(?!\\1).)*\\1\\s*(?:;|$))",
+      "message": "동적 HTML 대입은 DOM XSS로 이어질 수 있습니다.",
+      "fix": "textContent를 쓰거나 값을 escapeHtml로 인코딩하세요.",
+      "ext": [
+        "js",
+        "mjs",
+        "cjs",
+        "ts",
+        "jsx",
+        "tsx",
+        "html",
+        "htm"
+      ]
+    },
+    {
+      "id": "js-document-write",
+      "severity": "medium",
+      "pattern": "\\bdocument\\.write(?:ln)?\\s*\\(",
+      "message": "document.write는 XSS 위험이 있습니다.",
+      "fix": "DOM API를 사용하세요.",
+      "ext": [
+        "js",
+        "mjs",
+        "cjs",
+        "ts",
+        "jsx",
+        "tsx",
+        "html",
+        "htm"
+      ]
+    },
+    {
+      "id": "js-command",
+      "severity": "high",
+      "pattern": "(?:child_process\\.|(?<![\\w.]))exec(?:Sync)?\\s*\\(\\s*(?:\\x60[^\\x60]*\\$\\{|(['\"])[^'\"]*\\1\\s*\\+)",
+      "message": "셸 명령에 값을 이어 붙입니다.",
+      "fix": "execFile(cmd, [args])을 사용하세요.",
+      "ext": [
+        "js",
+        "mjs",
+        "cjs",
+        "ts",
+        "jsx",
+        "tsx",
+        "html",
+        "htm"
+      ]
+    },
+    {
+      "id": "js-sql-concat",
+      "severity": "high",
+      "pattern": "\\.(?:query|execute|raw)\\s*\\(\\s*(?:\\x60[^\\x60]*\\$\\{|\"[^\"]*\"\\s*\\+|'[^']*'\\s*\\+)",
+      "message": "SQL에 값을 이어 붙입니다.",
+      "fix": "파라미터 바인딩(sql 태그)을 사용하세요.",
+      "ext": [
+        "js",
+        "mjs",
+        "cjs",
+        "ts",
+        "jsx",
+        "tsx",
+        "html",
+        "htm"
+      ]
+    },
+    {
+      "id": "js-tls-off",
+      "severity": "high",
+      "pattern": "rejectUnauthorized\\s*:\\s*false|NODE_TLS_REJECT_UNAUTHORIZED",
+      "message": "TLS 인증서 검증을 끕니다.",
+      "fix": "사설 CA는 ca 옵션으로 추가하세요.",
+      "ext": [
+        "js",
+        "mjs",
+        "cjs",
+        "ts",
+        "jsx",
+        "tsx",
+        "html",
+        "htm"
+      ]
+    },
+    {
+      "id": "js-weak-random",
+      "severity": "medium",
+      "pattern": "(?:token|secret|session|nonce|otp|password)\\w*\\s*[:=][^;]*Math\\.random\\s*\\(",
+      "message": "예측 가능한 난수로 비밀값을 만듭니다.",
+      "fix": "crypto.randomBytes 또는 crypto.getRandomValues를 사용하세요.",
+      "ext": [
+        "js",
+        "mjs",
+        "cjs",
+        "ts",
+        "jsx",
+        "tsx",
+        "html",
+        "htm"
+      ]
+    },
+    {
+      "id": "js-postmessage",
+      "severity": "medium",
+      "pattern": "\\.postMessage\\s*\\([^;]*,\\s*['\"]\\*['\"]",
+      "message": "모든 출처로 메시지를 보냅니다.",
+      "fix": "대상 origin을 지정하세요.",
+      "ext": [
+        "js",
+        "mjs",
+        "cjs",
+        "ts",
+        "jsx",
+        "tsx",
+        "html",
+        "htm"
+      ]
+    },
+    {
+      "id": "php-eval",
+      "severity": "high",
+      "pattern": "(?<![\\w>:$])(?:eval|create_function)\\s*\\(|(?<![\\w>:$])assert\\s*\\(\\s*\\$_",
+      "message": "문자열을 코드로 실행합니다.",
+      "fix": "명시적 분기나 콜백으로 바꾸세요.",
+      "ext": [
+        "php",
+        "phtml",
+        "inc"
+      ]
+    },
+    {
+      "id": "php-command",
+      "severity": "high",
+      "pattern": "(?<![\\w>:$])(?:system|exec|shell_exec|passthru|popen|proc_open)\\s*\\((?!\\s*\\[)[^;]*\\$(?![^;]*escapeshellarg)",
+      "message": "셸 명령에 변수가 들어갑니다.",
+      "fix": "proc_open([cmd, arg])처럼 배열 인자를 사용하세요.",
+      "ext": [
+        "php",
+        "phtml",
+        "inc"
+      ]
+    },
+    {
+      "id": "php-include",
+      "severity": "high",
+      "pattern": "\\b(?:include|require)(?:_once)?\\b[^;]*\\$_(?:GET|POST|REQUEST|COOKIE)",
+      "message": "사용자 입력으로 파일을 포함합니다(LFI/RFI).",
+      "fix": "허용 목록 배열로 매핑하세요.",
+      "ext": [
+        "php",
+        "phtml",
+        "inc"
+      ]
+    },
+    {
+      "id": "php-sql-concat",
+      "severity": "high",
+      "pattern": "(?:->\\s*(?:query|exec|prepare)|\\bmysqli_(?:multi_)?query)\\s*\\([^;]*(?:\\b(?:select|insert|update|delete|where)\\b)[^;]*(?:['\"]\\s*\\.\\s*\\$|\\{?\\$\\w+)",
+      "message": "SQL에 변수를 이어 붙입니다.",
+      "fix": "Db::run($sql, $params)로 바인딩하세요.",
+      "ext": [
+        "php",
+        "phtml",
+        "inc"
+      ]
+    },
+    {
+      "id": "php-xss",
+      "severity": "high",
+      "pattern": "(?:\\becho\\b|\\bprint\\b|<\\?=)\\s*(?:[^;(]*\\.\\s*)?\\$_(?:GET|POST|REQUEST|COOKIE|SERVER)",
+      "message": "입력을 인코딩 없이 출력합니다.",
+      "fix": "Out::html()을 사용하세요.",
+      "ext": [
+        "php",
+        "phtml",
+        "inc"
+      ]
+    },
+    {
+      "id": "php-unserialize",
+      "severity": "high",
+      "pattern": "(?<![\\w>:$])unserialize\\s*\\((?![^;]*allowed_classes)",
+      "message": "객체 주입 위험이 있습니다.",
+      "fix": "json_decode를 사용하세요.",
+      "ext": [
+        "php",
+        "phtml",
+        "inc"
+      ]
+    },
+    {
+      "id": "php-weak-hash",
+      "severity": "high",
+      "pattern": "\\b(?:md5|sha1)\\s*\\([^)]*(?:pass|pw)",
+      "message": "비밀번호에 빠른 해시를 씁니다.",
+      "fix": "Password::hash()를 사용하세요.",
+      "ext": [
+        "php",
+        "phtml",
+        "inc"
+      ]
+    },
+    {
+      "id": "php-open-redirect",
+      "severity": "high",
+      "pattern": "header\\s*\\(\\s*['\"]location:[^;]*\\$_(?:GET|POST|REQUEST)",
+      "message": "열린 리다이렉트입니다.",
+      "fix": "허용 목록의 경로만 사용하세요.",
+      "ext": [
+        "php",
+        "phtml",
+        "inc"
+      ]
+    },
+    {
+      "id": "php-tls-off",
+      "severity": "high",
+      "pattern": "CURLOPT_SSL_VERIFY(?:PEER|HOST)\\s*(?:,|=>)\\s*(?:false|0)",
+      "message": "TLS 인증서 검증을 끕니다.",
+      "fix": "검증을 켜고 CA 번들을 갱신하세요.",
+      "ext": [
+        "php",
+        "phtml",
+        "inc"
+      ]
+    },
+    {
+      "id": "php-extract",
+      "severity": "high",
+      "pattern": "\\bextract\\s*\\(\\s*\\$_",
+      "message": "입력으로 변수를 덮어씁니다.",
+      "fix": "필요한 키만 읽으세요.",
+      "ext": [
+        "php",
+        "phtml",
+        "inc"
+      ]
+    },
+    {
+      "id": "php-loose-compare",
+      "severity": "medium",
+      "pattern": "\\$\\w*(?:token|hash|hmac|signature)\\w*\\s*[!=]=[^=]",
+      "message": "비밀값을 느슨하게 비교합니다.",
+      "fix": "hash_equals()를 사용하세요.",
+      "ext": [
+        "php",
+        "phtml",
+        "inc"
+      ]
+    },
+    {
+      "id": "php-display-errors",
+      "severity": "medium",
+      "pattern": "ini_set\\s*\\(\\s*['\"]display_errors['\"]\\s*,\\s*['\"]?(?:1|on|true)",
+      "message": "오류 내용을 사용자에게 노출합니다.",
+      "fix": "운영에서는 끄고 로그로 남기세요.",
+      "ext": [
+        "php",
+        "phtml",
+        "inc"
+      ]
+    },
+    {
+      "id": "secret-private-key",
+      "severity": "high",
+      "pattern": "-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----",
+      "message": "개인 키가 포함되어 있습니다.",
+      "fix": "키를 폐기하고 시크릿 저장소로 옮기세요.",
+      "ext": [
+        "js",
+        "mjs",
+        "cjs",
+        "ts",
+        "jsx",
+        "tsx",
+        "php",
+        "phtml",
+        "inc",
+        "html",
+        "htm",
+        "json",
+        "yml",
+        "yaml",
+        "env",
+        "ini",
+        "properties",
+        "xml",
+        "c",
+        "h",
+        "cc",
+        "cpp",
+        "cxx",
+        "hpp",
+        "java",
+        "jsp",
+        "kt",
+        "py",
+        "cs",
+        "cshtml",
+        "go",
+        "rb",
+        "erb"
+      ]
+    },
+    {
+      "id": "secret-cloud-token",
+      "severity": "high",
+      "pattern": "\\bAKIA[0-9A-Z]{16}\\b|\\bgh[pousr]_[A-Za-z0-9]{36}\\b|\\bAIza[0-9A-Za-z_-]{35}\\b",
+      "message": "클라우드·GitHub 토큰으로 보이는 값입니다.",
+      "fix": "토큰을 폐기하고 환경 변수로 주입하세요.",
+      "ext": [
+        "js",
+        "mjs",
+        "cjs",
+        "ts",
+        "jsx",
+        "tsx",
+        "php",
+        "phtml",
+        "inc",
+        "html",
+        "htm",
+        "json",
+        "yml",
+        "yaml",
+        "env",
+        "ini",
+        "properties",
+        "xml",
+        "c",
+        "h",
+        "cc",
+        "cpp",
+        "cxx",
+        "hpp",
+        "java",
+        "jsp",
+        "kt",
+        "py",
+        "cs",
+        "cshtml",
+        "go",
+        "rb",
+        "erb"
+      ]
+    },
+    {
+      "id": "secret-hardcoded",
+      "severity": "medium",
+      "pattern": "(?:password|passwd|secret|api_?key)['\"]?\\s*(?:=>|=|:)\\s*(['\"])(?!(?:\\$|<|%))[^'\"\\s]{8,}\\1",
+      "message": "비밀값이 하드코딩된 것으로 보입니다.",
+      "fix": "환경 변수나 시크릿 저장소를 사용하세요.",
+      "ext": [
+        "js",
+        "mjs",
+        "cjs",
+        "ts",
+        "jsx",
+        "tsx",
+        "php",
+        "phtml",
+        "inc",
+        "html",
+        "htm",
+        "json",
+        "yml",
+        "yaml",
+        "env",
+        "ini",
+        "properties",
+        "xml",
+        "c",
+        "h",
+        "cc",
+        "cpp",
+        "cxx",
+        "hpp",
+        "java",
+        "jsp",
+        "kt",
+        "py",
+        "cs",
+        "cshtml",
+        "go",
+        "rb",
+        "erb"
+      ]
+    },
+    {
+      "id": "html-insecure-script",
+      "severity": "high",
+      "pattern": "<script[^>]+src=['\"]http://",
+      "message": "평문 HTTP로 스크립트를 불러옵니다.",
+      "fix": "HTTPS를 사용하세요.",
+      "ext": [
+        "js",
+        "mjs",
+        "cjs",
+        "ts",
+        "jsx",
+        "tsx",
+        "php",
+        "phtml",
+        "inc",
+        "html",
+        "htm",
+        "json",
+        "yml",
+        "yaml",
+        "env",
+        "ini",
+        "properties",
+        "xml",
+        "c",
+        "h",
+        "cc",
+        "cpp",
+        "cxx",
+        "hpp",
+        "java",
+        "jsp",
+        "kt",
+        "py",
+        "cs",
+        "cshtml",
+        "go",
+        "rb",
+        "erb"
+      ]
+    },
+    {
+      "id": "html-missing-sri",
+      "severity": "medium",
+      "pattern": "<script(?![^>]*\\bintegrity=)[^>]+src=['\"](?:https:)?//",
+      "message": "외부 스크립트에 무결성(SRI) 검사가 없습니다.",
+      "fix": "integrity와 crossorigin 속성을 추가하거나 직접 호스팅하세요.",
+      "ext": [
+        "js",
+        "mjs",
+        "cjs",
+        "ts",
+        "jsx",
+        "tsx",
+        "php",
+        "phtml",
+        "inc",
+        "html",
+        "htm",
+        "json",
+        "yml",
+        "yaml",
+        "env",
+        "ini",
+        "properties",
+        "xml",
+        "c",
+        "h",
+        "cc",
+        "cpp",
+        "cxx",
+        "hpp",
+        "java",
+        "jsp",
+        "kt",
+        "py",
+        "cs",
+        "cshtml",
+        "go",
+        "rb",
+        "erb"
+      ]
+    },
+    {
+      "id": "c-gets",
+      "severity": "high",
+      "pattern": "(?<!\\w)gets\\s*\\(",
+      "message": "입력 길이를 제한하지 않아 버퍼가 넘칩니다.",
+      "fix": "fgets(buf, sizeof buf, stdin)를 사용하세요.",
+      "ext": [
+        "c",
+        "h",
+        "cc",
+        "cpp",
+        "cxx",
+        "hpp"
+      ]
+    },
+    {
+      "id": "c-unbounded-copy",
+      "severity": "medium",
+      "pattern": "(?<![\\w:])(?:strcpy|strcat|sprintf|vsprintf)\\s*\\(",
+      "message": "대상 버퍼 크기를 확인하지 않는 복사입니다.",
+      "fix": "snprintf 등 크기를 받는 함수로 바꾸고 잘림을 확인하세요.",
+      "ext": [
+        "c",
+        "h",
+        "cc",
+        "cpp",
+        "cxx",
+        "hpp"
+      ]
+    },
+    {
+      "id": "c-scanf",
+      "severity": "high",
+      "pattern": "scanf\\s*\\([^;]*%s",
+      "message": "길이 제한 없는 %s 입력입니다.",
+      "fix": "%63s처럼 최대 길이를 지정하세요.",
+      "ext": [
+        "c",
+        "h",
+        "cc",
+        "cpp",
+        "cxx",
+        "hpp"
+      ]
+    },
+    {
+      "id": "c-format-string",
+      "severity": "high",
+      "pattern": "(?<!\\w)(?:printf|syslog)\\s*\\(\\s*(?:\\w+\\s*,\\s*)?[a-z_]\\w*\\s*\\)|(?<!\\w)fprintf\\s*\\(\\s*\\w+\\s*,\\s*[a-z_]\\w*\\s*\\)",
+      "message": "변수를 포맷 문자열로 사용합니다.",
+      "fix": "printf(\"%s\", x)처럼 포맷을 고정하세요.",
+      "ext": [
+        "c",
+        "h",
+        "cc",
+        "cpp",
+        "cxx",
+        "hpp"
+      ]
+    },
+    {
+      "id": "c-command",
+      "severity": "high",
+      "pattern": "(?<![\\w.>])(?:system|popen)\\s*\\(\\s*(?!\")\\w",
+      "message": "변수를 셸 명령으로 실행합니다.",
+      "fix": "셸 없이 execve/posix_spawn과 인자 배열을 사용하세요.",
+      "ext": [
+        "c",
+        "h",
+        "cc",
+        "cpp",
+        "cxx",
+        "hpp"
+      ]
+    },
+    {
+      "id": "java-sql-concat",
+      "severity": "high",
+      "pattern": "\\.(?:executeQuery|executeUpdate|execute|createQuery|createNativeQuery|prepareStatement|queryForObject|queryForList)\\s*\\(\\s*\"[^\"]*\"\\s*\\+",
+      "message": "SQL에 값을 이어 붙입니다.",
+      "fix": "PreparedStatement의 ? 바인딩을 사용하세요.",
+      "ext": [
+        "java",
+        "jsp",
+        "kt"
+      ]
+    },
+    {
+      "id": "java-command",
+      "severity": "high",
+      "pattern": "Runtime\\.getRuntime\\(\\)\\.exec\\s*\\(\\s*(?:\"[^\"]*\"\\s*\\+|[a-z_]\\w*\\s*\\))",
+      "message": "셸 명령에 변수가 들어갑니다.",
+      "fix": "ProcessBuilder에 고정 명령과 인자 목록을 넘기세요.",
+      "ext": [
+        "java",
+        "jsp",
+        "kt"
+      ]
+    },
+    {
+      "id": "java-deserialize",
+      "severity": "high",
+      "pattern": "new\\s+ObjectInputStream\\s*\\(|\\.readObject\\s*\\(\\s*\\)",
+      "message": "역직렬화로 코드가 실행될 수 있습니다.",
+      "fix": "JSON을 쓰거나 ObjectInputFilter로 허용 클래스를 제한하세요.",
+      "ext": [
+        "java",
+        "jsp",
+        "kt"
+      ]
+    },
+    {
+      "id": "java-xxe",
+      "severity": "medium",
+      "pattern": "(?:DocumentBuilderFactory|SAXParserFactory|XMLInputFactory)\\.new(?:Instance|Factory)\\s*\\(",
+      "message": "기본 설정의 XML 파서는 외부 엔티티를 읽을 수 있습니다.",
+      "fix": "disallow-doctype-decl을 켰는지 확인하고 예외 처리하세요.",
+      "ext": [
+        "java",
+        "jsp",
+        "kt"
+      ]
+    },
+    {
+      "id": "java-weak-random",
+      "severity": "medium",
+      "pattern": "(?:token|secret|session|otp|password)\\w*\\s*=[^;]*new\\s+Random\\s*\\(",
+      "message": "예측 가능한 난수로 비밀값을 만듭니다.",
+      "fix": "SecureRandom을 사용하세요.",
+      "ext": [
+        "java",
+        "jsp",
+        "kt"
+      ]
+    },
+    {
+      "id": "py-eval",
+      "severity": "high",
+      "pattern": "(?<![\\w.])(?:eval|exec)\\s*\\(",
+      "message": "문자열을 코드로 실행합니다.",
+      "fix": "ast.literal_eval 또는 명시적 분기로 바꾸세요.",
+      "ext": [
+        "py"
+      ]
+    },
+    {
+      "id": "py-command",
+      "severity": "high",
+      "pattern": "\\bos\\.(?:system|popen)\\s*\\(|shell\\s*=\\s*True",
+      "message": "셸을 거쳐 명령을 실행합니다.",
+      "fix": "subprocess.run([cmd, arg])을 사용하세요.",
+      "ext": [
+        "py"
+      ]
+    },
+    {
+      "id": "py-sql-format",
+      "severity": "high",
+      "pattern": "\\.execute(?:many)?\\s*\\(\\s*(?:f[\"']|([\"']).*\\1\\s*(?:%|\\+|\\.format))",
+      "message": "SQL에 값을 이어 붙입니다.",
+      "fix": "execute(sql, params)로 바인딩하세요.",
+      "ext": [
+        "py"
+      ]
+    },
+    {
+      "id": "py-deserialize",
+      "severity": "high",
+      "pattern": "\\b(?:c?pickle|marshal|dill)\\.loads?\\s*\\(|\\byaml\\.load\\s*\\((?![^)]*SafeLoader)",
+      "message": "역직렬화로 코드가 실행될 수 있습니다.",
+      "fix": "json 또는 yaml.safe_load를 사용하세요.",
+      "ext": [
+        "py"
+      ]
+    },
+    {
+      "id": "py-tls-off",
+      "severity": "high",
+      "pattern": "verify\\s*=\\s*False",
+      "message": "TLS 인증서 검증을 끕니다.",
+      "fix": "사설 CA는 verify=\"ca.pem\"으로 지정하세요.",
+      "ext": [
+        "py"
+      ]
+    },
+    {
+      "id": "py-mark-safe",
+      "severity": "medium",
+      "pattern": "\\bmark_safe\\s*\\(|\\bMarkup\\s*\\(",
+      "message": "자동 이스케이프를 끕니다.",
+      "fix": "format_html을 사용하세요.",
+      "ext": [
+        "py"
+      ]
+    },
+    {
+      "id": "cs-sql-concat",
+      "severity": "high",
+      "pattern": "(?:new\\s+SqlCommand|\\.(?:FromSqlRaw|ExecuteSqlRaw(?:Async)?)|CommandText\\s*=)\\s*\\(?\\s*(?:\\$@?\"[^\"]*\\{|\"[^\"]*\"\\s*\\+)",
+      "message": "SQL에 값을 이어 붙입니다.",
+      "fix": "SqlParameter 또는 FromSqlInterpolated를 사용하세요.",
+      "ext": [
+        "cs",
+        "cshtml"
+      ]
+    },
+    {
+      "id": "cs-command",
+      "severity": "high",
+      "pattern": "Process\\.Start\\s*\\(\\s*\"(?:cmd|/bin/sh|bash|powershell)[^;]*(?:\\+|\\$\")",
+      "message": "셸 명령에 변수가 들어갑니다.",
+      "fix": "ProcessStartInfo.ArgumentList를 사용하세요.",
+      "ext": [
+        "cs",
+        "cshtml"
+      ]
+    },
+    {
+      "id": "cs-deserialize",
+      "severity": "high",
+      "pattern": "\\b(?:BinaryFormatter|NetDataContractSerializer|LosFormatter)\\b|TypeNameHandling\\.(?:All|Auto|Objects)",
+      "message": "역직렬화로 코드가 실행될 수 있습니다.",
+      "fix": "System.Text.Json을 사용하세요.",
+      "ext": [
+        "cs",
+        "cshtml"
+      ]
+    },
+    {
+      "id": "cs-tls-off",
+      "severity": "high",
+      "pattern": "DangerousAcceptAnyServerCertificateValidator|ServerCertificate(?:Custom)?ValidationCallback\\s*\\+?=\\s*\\([^)]*\\)\\s*=>\\s*true",
+      "message": "TLS 인증서 검증을 끕니다.",
+      "fix": "검증을 켜고 사설 CA를 신뢰 저장소에 등록하세요.",
+      "ext": [
+        "cs",
+        "cshtml"
+      ]
+    },
+    {
+      "id": "cs-html-raw",
+      "severity": "medium",
+      "pattern": "\\bHtml\\.Raw\\s*\\(",
+      "message": "자동 이스케이프를 끕니다.",
+      "fix": "@value로 출력하세요.",
+      "ext": [
+        "cs",
+        "cshtml"
+      ]
+    },
+    {
+      "id": "go-sql-sprintf",
+      "severity": "high",
+      "pattern": "\\.(?:Query|QueryRow|Exec)(?:Context)?\\s*\\([^;]*(?:fmt\\.Sprintf\\s*\\(|\"[^\"]*\"\\s*\\+)",
+      "message": "SQL에 값을 이어 붙입니다.",
+      "fix": "플레이스홀더와 인자를 사용하세요.",
+      "ext": [
+        "go"
+      ]
+    },
+    {
+      "id": "go-command",
+      "severity": "high",
+      "pattern": "exec\\.Command(?:Context)?\\s*\\([^;]*\"(?:sh|bash|/bin/sh|/bin/bash|cmd)\"\\s*,\\s*\"[-/]c\"",
+      "message": "셸을 거쳐 명령을 실행합니다.",
+      "fix": "exec.Command(name, args...)로 직접 실행하세요.",
+      "ext": [
+        "go"
+      ]
+    },
+    {
+      "id": "go-tls-off",
+      "severity": "high",
+      "pattern": "InsecureSkipVerify\\s*:\\s*true",
+      "message": "TLS 인증서 검증을 끕니다.",
+      "fix": "RootCAs에 사설 CA를 추가하세요.",
+      "ext": [
+        "go"
+      ]
+    },
+    {
+      "id": "go-template-html",
+      "severity": "medium",
+      "pattern": "\\btemplate\\.(?:HTML|JS|URL)\\s*\\(",
+      "message": "자동 이스케이프를 끕니다.",
+      "fix": "html/template에 일반 문자열을 넘기세요.",
+      "ext": [
+        "go"
+      ]
+    },
+    {
+      "id": "rb-sql-interp",
+      "severity": "high",
+      "pattern": "\\.(?:where|find_by_sql|execute|order|delete_all)\\s*\\(?\\s*\"[^\"]*#\\{",
+      "message": "SQL에 값을 이어 붙입니다.",
+      "fix": "where(\"id = ?\", id)를 사용하세요.",
+      "ext": [
+        "rb",
+        "erb"
+      ]
+    },
+    {
+      "id": "rb-command",
+      "severity": "high",
+      "pattern": "(?<![\\w.])(?:system|exec|spawn)\\s*\\(?\\s*\"[^\"]*#\\{",
+      "message": "셸 명령에 변수가 들어갑니다.",
+      "fix": "system(\"cmd\", arg)처럼 인자를 나누세요.",
+      "ext": [
+        "rb",
+        "erb"
+      ]
+    },
+    {
+      "id": "rb-deserialize",
+      "severity": "high",
+      "pattern": "\\bMarshal\\.load\\s*\\(|\\bYAML\\.unsafe_load\\s*\\(",
+      "message": "역직렬화로 코드가 실행될 수 있습니다.",
+      "fix": "JSON.parse 또는 YAML.safe_load를 사용하세요.",
+      "ext": [
+        "rb",
+        "erb"
+      ]
+    },
+    {
+      "id": "rb-html-safe",
+      "severity": "medium",
+      "pattern": "\\.html_safe\\b|\\braw\\s*\\(",
+      "message": "자동 이스케이프를 끕니다.",
+      "fix": "sanitize 헬퍼를 사용하세요.",
+      "ext": [
+        "rb",
+        "erb"
+      ]
+    }
+  ],
+  "threats": [
+    {
+      "id": "T-SQLI",
+      "name": "SQL 인젝션",
+      "detect": "\\bnew\\s+PDO\\b|mysqli|->\\s*(?:query|prepare)\\s*\\(|\\.(?:query|execute|executeQuery|executeUpdate|createQuery|QueryRow|Query|ExecuteReader|find_by_sql)\\s*\\(|mysql_query|PQexec|sqlite3_exec|SqlCommand",
+      "signal": "따옴표·UNION·지연 함수가 담긴 입력",
+      "guards": [
+        "G07",
+        "G05"
+      ],
+      "rules": [
+        "js-sql-concat",
+        "php-sql-concat",
+        "java-sql-concat",
+        "py-sql-format",
+        "cs-sql-concat",
+        "go-sql-sprintf",
+        "rb-sql-interp"
+      ],
+      "residual": "문자열로 조립하는 기존 쿼리는 직접 바인딩으로 바꿔야 한다"
+    },
+    {
+      "id": "T-XSS",
+      "name": "XSS",
+      "detect": "innerHTML|document\\.write|\\becho\\b|<\\?=|dangerouslySetInnerHTML|res\\.send\\s*\\(|mark_safe|Html\\.Raw|html_safe|template\\.HTML",
+      "signal": "태그·이벤트 핸들러가 담긴 입력, CSP 위반",
+      "guards": [
+        "G06",
+        "G01",
+        "G05"
+      ],
+      "rules": [
+        "js-inner-html",
+        "js-document-write",
+        "php-xss",
+        "py-mark-safe",
+        "cs-html-raw",
+        "rb-html-safe",
+        "go-template-html"
+      ],
+      "residual": "DOM에서만 일어나는 XSS는 서버 가드가 볼 수 없다"
+    },
+    {
+      "id": "T-CSRF",
+      "name": "CSRF",
+      "detect": "<form\\b|session_start|setcookie|res\\.cookie|express-session",
+      "signal": "Origin 불일치, 토큰 누락",
+      "guards": [
+        "G04",
+        "G11"
+      ],
+      "rules": [],
+      "residual": "GET으로 상태를 바꾸는 API는 보호되지 않는다"
+    },
+    {
+      "id": "T-BRUTE",
+      "name": "무차별 대입·크리덴셜 스터핑",
+      "detect": "password_verify|password_hash|type=['\"]password|/login\\b|passport",
+      "signal": "로그인 경로의 요청 급증, 한 계정에 대한 반복 실패",
+      "guards": [
+        "G02",
+        "G11",
+        "G13"
+      ],
+      "rules": [
+        "php-weak-hash",
+        "js-weak-random",
+        "java-weak-random"
+      ],
+      "residual": "이미 유출된 비밀번호로 한 번에 성공하는 경우는 MFA가 필요하다"
+    },
+    {
+      "id": "T-UPLOAD",
+      "name": "웹셸·악성 파일 업로드",
+      "detect": "\\$_FILES|move_uploaded_file|multer|busboy|formidable|type=['\"]file",
+      "signal": "확장자와 매직 바이트 불일치",
+      "guards": [
+        "G08",
+        "G09"
+      ],
+      "rules": [],
+      "residual": "폴리글랏·악성 문서는 재인코딩과 백신 검사가 필요하다"
+    },
+    {
+      "id": "T-LFI",
+      "name": "경로 탈출·파일 포함",
+      "detect": "\\b(?:include|require)(?:_once)?\\b[^;]*\\$|file_get_contents\\s*\\(\\s*\\$|readfile|sendFile|createReadStream",
+      "signal": "../ 반복, php:// 래퍼",
+      "guards": [
+        "G09",
+        "G03",
+        "G05"
+      ],
+      "rules": [
+        "php-include"
+      ],
+      "residual": "safeJoin을 거치지 않는 파일 접근은 보호되지 않는다"
+    },
+    {
+      "id": "T-SSRF",
+      "name": "SSRF·클라우드 메타데이터 탈취",
+      "detect": "curl_init|curl_exec|file_get_contents\\s*\\(\\s*['\"]http|\\baxios\\b|\\bfetch\\s*\\(|https?\\.request|requests\\.(?:get|post)|urlopen|HttpClient|http\\.Get|RestTemplate|URI\\.open",
+      "signal": "내부 IP로 해석되는 URL",
+      "guards": [
+        "G10"
+      ],
+      "rules": [
+        "js-tls-off",
+        "php-tls-off",
+        "py-tls-off",
+        "go-tls-off",
+        "cs-tls-off"
+      ],
+      "residual": "safeFetch를 거치지 않는 호출은 네트워크 이그레스 정책으로 막는다"
+    },
+    {
+      "id": "T-RCE",
+      "name": "명령·코드 실행",
+      "detect": "child_process|Runtime\\.getRuntime|ProcessBuilder|os\\.system|subprocess|exec\\.Command|Process\\.Start|popen|shell_exec|proc_open|passthru|(?<![\\w>:$.])(?:eval|system)\\s*\\(|unserialize\\s*\\(",
+      "signal": "셸 메타 문자, 직렬화 객체",
+      "guards": [
+        "G05",
+        "G03"
+      ],
+      "rules": [
+        "js-eval",
+        "js-command",
+        "php-eval",
+        "php-command",
+        "php-unserialize",
+        "c-command",
+        "java-command",
+        "py-eval",
+        "py-command",
+        "cs-command",
+        "go-command",
+        "rb-command"
+      ],
+      "residual": "가드는 탐지만 한다. 근본 해결은 해당 함수 제거다"
+    },
+    {
+      "id": "T-DESERIAL",
+      "name": "안전하지 않은 역직렬화·XXE",
+      "detect": "ObjectInputStream|readObject|pickle|yaml\\.load|BinaryFormatter|Marshal\\.load|DocumentBuilderFactory|SAXParserFactory|unserialize",
+      "signal": "직렬화 객체·외부 엔티티가 담긴 본문",
+      "guards": [
+        "G03",
+        "G05"
+      ],
+      "rules": [
+        "java-deserialize",
+        "java-xxe",
+        "py-deserialize",
+        "cs-deserialize",
+        "rb-deserialize"
+      ],
+      "residual": "G03은 허용하지 않은 본문 형식(XML 등)만 막는다. 근본 해결은 안전한 파서로 교체하는 것이다"
+    },
+    {
+      "id": "T-MEMORY",
+      "name": "메모리 오염(버퍼 오버플로·포맷 스트링)",
+      "detect": "#include\\s*<|\\b(?:malloc|strcpy|memcpy|sprintf|gets)\\s*\\(",
+      "signal": "비정상적으로 긴 입력, %n·%x가 담긴 입력",
+      "guards": [
+        "G03"
+      ],
+      "rules": [
+        "c-gets",
+        "c-unbounded-copy",
+        "c-scanf",
+        "c-format-string"
+      ],
+      "residual": "G03은 입력 크기만 줄인다. 컴파일러 보호 옵션, ASan·퍼징, 경계 검사가 필요하다"
+    },
+    {
+      "id": "T-POLLUTE",
+      "name": "프로토타입 오염·NoSQL 연산자 주입",
+      "detect": "JSON\\.parse|express\\.json|mongoose|mongodb|lodash",
+      "signal": "__proto__·$ne 같은 키",
+      "guards": [
+        "G03"
+      ],
+      "rules": [],
+      "residual": "의존성의 취약점은 업데이트로 해결한다"
+    },
+    {
+      "id": "T-RECON",
+      "name": "자동 정찰·취약점 스캔 에이전트",
+      "detect": "",
+      "signal": "함정 경로 접근, 도구 UA, 비정상 요청 누적",
+      "guards": [
+        "G13",
+        "G02",
+        "G12"
+      ],
+      "rules": [],
+      "residual": "IP를 계속 바꾸는 분산 에이전트는 CDN의 봇 관리가 필요하다"
+    },
+    {
+      "id": "T-LEAK",
+      "name": "비밀값·오류 정보 유출",
+      "detect": "",
+      "signal": "코드에 포함된 키, 상세 오류 출력",
+      "guards": [
+        "G12",
+        "G01"
+      ],
+      "rules": [
+        "secret-private-key",
+        "secret-cloud-token",
+        "secret-hardcoded",
+        "php-display-errors"
+      ],
+      "residual": "Git 이력에 남은 키는 재발급해야 한다"
+    },
+    {
+      "id": "T-SUPPLY",
+      "name": "외부 스크립트·의존성 변조",
+      "detect": "<script[^>]+src=|package\\.json|require\\s*\\(\\s*['\"][a-z@]",
+      "signal": "SRI 없는 외부 스크립트",
+      "guards": [
+        "G01"
+      ],
+      "rules": [
+        "html-missing-sri",
+        "html-insecure-script"
+      ],
+      "residual": "npm audit·composer audit과 lockfile 고정이 필요하다"
+    }
+  ]
+}
